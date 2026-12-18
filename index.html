@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuadra, horarios del equipo</title>
+<meta name="claude:search" content="Aplicación de demostración para organizar turnos de una tienda. La empresa crea sus tiendas e invita a encargados y empleados; cada tienda configura horario, puestos y equipo, valida solicitudes y genera el cuadrante. Cada trabajador envía solicitudes con botones y consulta sus turnos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Paleta: marfil, salvia clara, salvia, azul pizarra y azul petróleo oscuro */
+:root{--bg:#fdfef8;--muted:#f1f4ea;--card:#fff;--ink:#193541;--soft:#54707a;--line:#e0e6d6;--accent:#3d616d;--on:#fdfef8;--tint:#e8eedd;--sage:#90aa9e;--pale:#d2ddbf;--warn:#7d520e;--warnbg:#fbf0d9;--bad:#99352f;--badbg:#f9e9e6;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:1.6rem;font-weight:600}h2{font-size:1.15rem;font-weight:600}h3{font-size:1rem;font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-weight:500;min-height:38px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select,input[type=text],input[type=number],input[type=email],input[type=password],textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px;max-width:100%}
+textarea{width:100%;min-height:80px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.primary:hover:not(:disabled){background:var(--accent)}
+.primary{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.link{border:0;background:none;padding:4px 6px;min-height:32px;color:var(--soft);text-decoration:underline;font-weight:600}
+.soft{color:var(--soft);font-size:.87rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));align-items:start}
+.card{background:var(--card);border-radius:8px;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.3rem;letter-spacing:-.02em}
+.mark{display:grid;grid-template-columns:11px 11px;gap:3px}.mark i{height:11px;border-radius:3px;background:#3d616d}.mark i:nth-child(2){background:#90aa9e}.mark i:nth-child(3){background:#d2ddbf}.mark i:nth-child(4){background:#193541}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.side{display:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}
+main{padding:18px 16px 96px;display:flex;flex-direction:column;gap:18px;width:100%;max-width:1200px;margin:0 auto}
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.dock button{flex:1;flex-direction:column;gap:2px;border:0;background:none;color:var(--soft);font-size:.74rem;padding:6px 2px;position:relative;min-width:0}
+.dock button[aria-current=page]{color:var(--ink);background:var(--pale)}
+.dock .badge{position:absolute;top:2px;left:calc(50% + 6px)}
+.badge{background:var(--accent);color:#fff;border-radius:99px;padding:0 7px;font-size:.72rem;font-weight:600}
+.seg{display:inline-flex;background:var(--muted);border-radius:6px;padding:3px;gap:2px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:none;min-height:34px;padding:5px 12px;white-space:nowrap;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--accent);border:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.hero{border-left:4px solid var(--accent);flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hero.attn{border-left-color:#c07c10}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-height:84px}
+.kpi .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.kpi .ic .i{width:22px;height:22px}
+.kpi span:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.kpi b{font-size:1.9rem;font-weight:600;line-height:1.1}.kpi small{font-size:.8rem;color:var(--soft)}
+.kpi.warn{background:var(--warnbg);border-color:transparent}.kpi.warn .ic{background:#f4e0b4;color:var(--warn)}.kpi.warn :is(b,small){color:var(--warn)}
+.kpi.bad{background:var(--badbg);border-color:transparent}.kpi.bad .ic{background:#f0cdc8;color:var(--bad)}.kpi.bad :is(b,small){color:var(--bad)}
+.dweek,.d3{margin-top:14px}
+.ddays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.dday{flex-direction:column;gap:2px;padding:12px 4px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);min-width:0}
+.dday small{font-size:.74rem;color:var(--soft);font-weight:500}.dday b{font-size:1.15rem;font-weight:600}
+.dday .n{font-size:1.5rem;font-weight:600;color:var(--accent);line-height:1.2;margin-top:4px}
+.dday .meter{display:block;width:70%;height:5px;border-radius:3px;background:var(--muted);overflow:hidden;margin-top:2px}.dday .meter i{display:block;height:100%;background:var(--accent)}
+.dday em{font-style:normal;font-size:.7rem;color:var(--soft);min-height:1em}
+.dday.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#fff}
+.dday.miss .meter i{background:#c07c10}.dday.miss em{color:var(--bad);font-weight:600}
+.dday.closed{opacity:.55}
+.d3{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
+@media (min-width:900px){.d3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ib{min-height:36px;width:36px;padding:0}.ib .i{width:18px;height:18px}.ib.ok{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.dotd{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;margin-left:auto}
+.empty{color:var(--soft);padding:18px 0;text-align:center}
+.item.wk{flex-wrap:wrap}.item.wk>span:first-child{flex:1 1 0;min-width:0}.meter.wide{display:block;flex-basis:100%;height:6px;border-radius:3px;background:var(--muted);overflow:hidden}.meter.wide i{display:block;height:100%;background:var(--accent)}
+@media (max-width:639px){.dday em.pl{visibility:hidden}}
+@media (min-width:640px){.kpis4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}.stack>.card{container-type:inline-size}
+
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.tile span{font-size:.82rem;font-weight:500;color:var(--soft)}.tile b{font-size:2rem;font-weight:600;line-height:1.15}.tile small{font-size:.76rem;color:var(--soft)}
+.tile.warn{background:var(--warnbg);border-color:transparent}.tile.warn :is(span,b,small){color:var(--warn)}
+.tile.bad{background:var(--badbg);border-color:transparent}.tile.bad :is(span,b,small){color:var(--bad)}
+.tile .track,.bars .track{display:block;height:8px;border-radius:4px;background:var(--muted);overflow:hidden;align-self:stretch}
+.bars .track{align-self:center}
+.track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent)}
+.dash{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+.bars{display:grid;grid-template-columns:minmax(80px,max-content) minmax(0,1fr) max-content;gap:10px 12px;align-items:center}
+.bars b{text-align:right;font-weight:600}
+.tiles.t3>:last-child{grid-column:1/-1}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.t3>:last-child{grid-column:auto}}
+@media (min-width:1100px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cov{flex-direction:column;gap:6px;padding:10px 2px;min-width:0}
+.cov .meter{width:14px;height:64px;border-radius:7px;background:var(--muted);display:flex;align-items:flex-end;overflow:hidden}
+.cov .meter i{display:block;width:100%;background:var(--accent)}
+.cov.miss .meter i{background:#c07c10}
+.cov small{color:var(--soft);font-size:.72rem}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;font-size:.8rem;background:color-mix(in srgb,var(--c,#6b7c80) 22%,var(--card))}
+.person{display:flex;gap:10px;align-items:center;min-width:0;text-align:left}
+.list{display:flex;flex-direction:column}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:0}.item:last-child{padding-bottom:0}
+button.item{border-width:1px 0 0;border-radius:0;background:none;width:100%;padding:12px 4px}
+button.item:first-child{border-top:0}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:.76rem;font-weight:700;background:color-mix(in srgb,var(--c,#3d616d) 16%,var(--card))}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}
+.pill{border-radius:99px;padding:2px 10px;font-size:.76rem;font-weight:600;background:var(--tint)}
+.pill.pendiente{background:var(--warnbg);color:var(--warn)}.pill.rechazada{background:var(--badbg);color:var(--bad)}
+.note{border-radius:6px;padding:12px 14px;background:var(--tint)}
+.note.warn{background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--badbg);color:var(--bad)}
+.note ul{margin:6px 0 0;padding-left:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;font-weight:600;background:var(--card)}
+.chip input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.chip:has(input:checked){border-color:var(--accent);background:var(--tint)}
+.hours{display:grid;grid-template-columns:minmax(78px,1fr) auto auto;gap:8px;align-items:center}
+.step{display:inline-flex;align-items:center;gap:6px}.step button{width:34px;min-height:34px;padding:0}.step b{min-width:1.6em;text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:middle}th{font-size:.82rem;color:var(--soft);font-weight:700}
+.weekview{padding:0}
+.board{table-layout:fixed;min-width:860px}.board th:first-child{width:180px}.board td{vertical-align:top}
+.board tr>:first-child{position:sticky;left:0;background:var(--card);z-index:1;padding-left:14px}
+.board tr:last-child td{border-bottom:0}
+.day{display:flex;flex-direction:column;gap:0;width:100%;padding:6px 2px;border:0;background:var(--muted);color:var(--ink);font-size:.84rem}
+.day small{font-size:.7rem;font-weight:600;color:var(--soft)}
+.day.alto{background:var(--warnbg);color:var(--warn)}.day.cerrado{background:var(--badbg);color:var(--bad)}
+.day.alto small,.day.cerrado small{color:inherit}
+.shift{display:block;width:100%;text-align:left;border:0;background:color-mix(in srgb,var(--c) 24%,var(--card));border-radius:8px;padding:5px 8px;margin-bottom:4px;min-height:0;font-size:.82rem;line-height:1.3;font-weight:600}
+.shift small{display:flex;align-items:center;gap:5px;font-weight:600;font-size:.72rem}
+.shift.gap{background:var(--badbg);color:var(--bad);outline:1.5px dashed var(--bad);outline-offset:-2px}
+.add{width:100%;min-height:26px;border:1px dashed var(--line);background:none;color:var(--soft);padding:0;opacity:0}
+td:hover .add,.add:focus-visible{opacity:1}
+.kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.kpis div{border-radius:10px;padding:12px 14px;background:var(--muted)}
+.kpis span{display:block;font-size:.76rem;color:var(--soft)}.kpis b{font-size:1.5rem;font-weight:700;line-height:1.2}
+.kpis .main{background:var(--ink);color:var(--on)}.kpis .main span{color:var(--pale)}
+.kpis .bad{background:var(--badbg);color:var(--bad)}.kpis .bad span{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{min-height:32px;padding:4px 12px;border-radius:99px;font-size:.8rem}
+.legend button i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.legend button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.sheet{display:grid;font-size:.8rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.sheet>*{min-width:0;border-top:1px solid var(--line)}
+.sheet .th{background:var(--tint);color:var(--ink);font-weight:600;padding:9px 4px;border:0;font-size:.76rem}
+.sheet .nm{display:flex;align-items:center;gap:8px;padding:6px 8px;font-weight:600;overflow:hidden;white-space:nowrap;background:var(--card)}
+.sheet .nm>span:last-child{overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.sheet .nm small{display:block;font-size:.68rem;font-weight:400;color:var(--soft)}
+.sheet .nm .av{width:30px;height:30px;font-size:.72rem}
+.sheet .stick{position:sticky;left:0;z-index:3}
+.sheet .cell{min-height:52px;border-left:1px solid var(--line)}
+.sheet .cell.alt{background:color-mix(in srgb,var(--muted) 55%,var(--card))}
+.sheet .tot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-left:1px solid var(--line);font-weight:700}
+.sheet .tot s{display:block;width:70%;height:4px;border-radius:2px;background:var(--line);overflow:hidden;text-decoration:none}
+.sheet .tot s i{display:block;height:100%;background:var(--accent)}
+.sheet .blk{z-index:1;align-self:center;margin:0 2px;min-height:40px;padding:3px 8px;border:0;border-radius:10px;background:var(--c);color:var(--fg);flex-direction:column;gap:0;line-height:1.2;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;box-shadow:0 2px 5px -2px rgb(25 53 65/.45)}
+.sheet .blk small{font-weight:500;font-size:.68rem;opacity:.85}
+.sheet .blk:hover:not(:disabled){filter:brightness(1.07)}
+.sheet .blk.gap{background:var(--badbg);color:var(--bad);border:1.5px dashed var(--bad);box-shadow:none}
+.sheet .off{z-index:1;align-self:center;min-height:40px;margin:0 2px;border-radius:10px;background:repeating-linear-gradient(135deg,var(--warnbg) 0 6px,var(--card) 6px 11px);color:var(--warn);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.72rem;overflow:hidden;white-space:nowrap}
+.sheet .foot{padding:8px 0;text-align:center;font-weight:700;background:var(--muted)}
+.sheet .foot.first{text-align:left;padding-left:10px}
+.sheet .foot.low{background:var(--badbg);color:var(--bad)}
+.sheet .foot.sum{background:var(--ink);color:var(--on)}
+.sheet .col-cell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px 2px;border-left:1px solid var(--line);min-height:52px}
+.sheet .col-cell .blk,.sheet .col-cell .off{margin:0;align-self:stretch;padding:3px 2px;border-radius:8px;font-size:.74rem}
+.sheet .col-cell .off{min-height:24px;font-size:.66rem}
+.sheet .col-cell.closed,.sheet .mcell.closed{background:var(--muted)}
+.sheet .plus{min-height:22px;border:1px dashed var(--line);background:none;color:var(--soft);padding:0;opacity:.45}
+.sheet .plus:hover,.sheet .plus:focus-visible{opacity:1}
+.sheet .dh{flex-direction:column;gap:0;border:0;border-radius:0;background:var(--tint);min-height:46px;padding:4px 0;font-size:.74rem}
+.sheet .dh b{font-size:.95rem}
+.sheet .dh.alto{background:var(--warnbg);color:var(--warn)}.sheet .dh.cerrado{background:var(--muted);color:var(--soft)}
+.sheet .mcell{border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);min-height:40px;padding:3px 1px;flex-direction:column;justify-content:center;gap:2px}
+.sheet .mcell i{display:flex;align-items:center;justify-content:center;align-self:stretch;height:26px;border-radius:6px;background:var(--c);color:var(--fg);font-style:normal;font-size:.72rem;font-weight:700}
+.sheet .mcell .hatch{background:repeating-linear-gradient(135deg,var(--warnbg) 0 3px,var(--card) 3px 6px);color:var(--warn)}
+.sheet .wk{border-left:2px solid var(--pale)}
+@media(max-width:899px){.sheet .col-cell{padding:3px 1px}.sheet .col-cell .blk{padding:3px 0}.sheet .col-cell .blk small{font-size:.58rem;letter-spacing:-.01em}}
+.sheet .mfoot{font-size:.66rem;padding:8px 0}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days button{flex-direction:column;gap:0;padding:6px 0;font-size:.76rem;min-width:0}
+.days button b{font-size:1.05rem}
+.days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.days .has{width:6px;height:6px;border-radius:50%;background:#c07c10}.days .no{width:6px;height:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps button{flex-direction:column;gap:2px;border:0;border-top:4px solid var(--line);border-radius:4px;background:none;color:var(--soft);font-size:.78rem;padding:8px 2px}
+.steps button[aria-pressed=true]{border-top-color:var(--accent);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:460px}
+.cal span{font-size:.75rem;color:var(--soft);text-align:center}
+.cal label{border:1px solid var(--line);border-radius:10px;text-align:center;padding:9px 0;cursor:pointer;position:relative;font-weight:700}
+.cal input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.cal label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--on)}
+.cal label:has(input:focus-visible){outline:3px solid var(--accent)}
+.narrow{max-width:640px;width:100%;margin:0 auto}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:rgb(6 20 24/.55)}
+img.proof{max-width:160px;border-radius:8px}
+@media (min-width:900px){
+  .app{flex-direction:row}
+  .side{display:flex;flex-direction:column;gap:18px;width:232px;flex:none;background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .bar,.dock{display:none}
+  .content{flex:1;min-width:0}
+  main{padding:28px 28px 48px}
+  .side nav{display:flex;flex-direction:column;gap:4px}
+  .side nav button{justify-content:flex-start;border:0;background:none;color:var(--soft)}
+  .side nav button[aria-current=page]{background:var(--pale);color:var(--ink);font-weight:600}
+  .side nav .badge{margin-left:auto}
+  .side .seg button{flex:1;padding:5px 8px}
+  .side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  .side .link{color:var(--soft);text-align:left;justify-content:flex-start}
+  
+}
+[hidden]{display:none!important}
+.app.setup>.side,.app.setup .bar,.app.setup .dock{display:none}
+.auth{min-height:100vh;display:flex;flex-direction:column}
+.auth-side .mark i:nth-child(4){background:var(--on)}
+.auth-side{background:var(--ink);color:var(--on);padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.auth-side h2{font-weight:600;font-size:1.25rem;max-width:18ch}.auth-side p{color:var(--pale);max-width:34ch}
+.auth-main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:28px 20px}
+.auth-box{width:min(380px,100%)}
+.auth-box label,.field{display:flex;flex-direction:column;gap:4px;font-weight:500}
+.auth-box .seg button{flex:1}
+.demo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:16px}
+.demo span{grid-column:1/-1}
+.wizard{width:min(760px,100%);margin:0 auto}
+.progress{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;margin:0;padding:0;font-size:.76rem;color:var(--soft)}
+.progress li{border-top:4px solid var(--line);padding-top:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.progress li.done{border-color:var(--sage)}.progress li.now{border-color:var(--ink);color:var(--ink);font-weight:600}
+.links{display:flex;flex-direction:column;align-items:center}
+.tiles button[tabindex]{cursor:default}.tiles button[tabindex]:hover{border-color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--muted);border-radius:8px;padding:8px 10px}.stats span{display:block;font-size:.72rem;color:var(--soft)}.stats b{font-size:1.1rem}
+input[readonly]{background:var(--muted);color:var(--soft)}
+.bar .row{gap:2px}
+.code{font-size:1.4rem;font-weight:700;letter-spacing:.12em}
+@media (min-width:900px){.auth{flex-direction:row}.auth-side{width:40%;padding:48px;justify-content:center}.auth-side h2{font-size:2rem}.auth-main{align-items:center}}
+.cal label:has(input:disabled){opacity:.35;cursor:not-allowed}
+.qr{text-align:center}
+.qrbox{background:#fff;padding:14px;width:min(220px,100%);margin:0 auto;border:1px solid var(--line);border-radius:8px}
+.qrbox svg{display:block;width:100%;height:auto}
+.code.big{font-size:1.7rem;letter-spacing:.1em;white-space:nowrap;font-weight:700}
+input[type=time]{font:inherit;color:inherit}
+@media(min-width:900px){.col.later{order:2}}
+.dock button{font-size:clamp(.6rem,2.7vw,.74rem);padding-left:0;padding-right:0;letter-spacing:-.01em}
+/* Proporciones de las tarjetas */
+.tiles,.dash,.grid,.people{gap:14px}
+.tile{min-height:122px}
+.tile small{margin-top:auto}
+.tile .track{margin-top:6px;flex:none}
+.tile:has(.track) small{margin-top:0}
+.tile:has(.track) .track{margin-top:auto}
+.dash{align-items:stretch}
+.dash>.card{container-type:inline-size;justify-content:flex-start}
+.dash .week{flex:1;align-items:stretch}
+.dash .cov{display:flex;align-items:center}
+.dash .cov .meter{flex:1;height:auto;min-height:64px;max-height:220px}
+.dash .cov{justify-content:center}
+.dash .bars{flex:1;align-content:space-around}
+.item>.person{flex:1 1 0;min-width:0}
+.item>.person>span:last-child{min-width:0}
+.item>.row{flex:none;justify-content:flex-end;margin-left:auto}
+.item>span:first-child:not(.person){flex:1 1 0;min-width:0}
+@container (max-width:340px){.item:not(.row1)>.person,.item:not(.row1)>span:first-child{flex-basis:100%}}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch}
+.grid>.card>.row:last-child{margin-top:auto}
+.grid>.card>.row{min-height:42px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.people>.card{text-align:left;align-items:flex-start;justify-content:space-between;gap:12px;font:inherit;color:inherit;min-height:122px;cursor:pointer}
+.people>.card:hover{border-color:var(--sage)}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card input[type=text]{width:100%}
+.qr{flex-direction:row;align-items:center;justify-content:center;gap:18px;text-align:left;flex-wrap:wrap}
+.qr>div:last-child{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.qr .qrbox{width:148px;padding:10px;margin:0;flex:none}
+@media(min-width:1100px){.dash>.wide{grid-column:1/-1}.dash>.wide>.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.dash>.wide>.list>.item{border-top:0;padding:6px 0}.dash>.wide.qr{display:flex}}
+</style>
+</head>
+<body>
+<div id="auth"></div>
+<div class="app" hidden>
+  <aside class="side" id="side"></aside>
+  <div class="content">
+    <header class="bar" id="bar"></header>
+    <main id="main"></main>
+  </div>
+  <nav class="dock" id="dock"></nav>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+"use strict";
+const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const COLORS=['#90aa9e','#a5b87f','#3d616d','#193541','#b39a6b','#7f8fa8','#8d7189','#5f8f95','#a9775e','#6b7b6e'];
+const SECTORS={'Tienda':['Caja','Sala','Almacén','Encargado'],'Hostelería':['Sala','Barra','Cocina','Encargado'],'Almacén':['Carga','Preparación','Reparto','Encargado'],'Clínica o centro':['Recepción','Consulta','Limpieza','Encargado'],'Otro':['Atención','Encargado']};
+const EXTRA={'Tienda':['Probador'],'Hostelería':['Reparto','Limpieza'],'Almacén':['Limpieza'],'Clínica o centro':['Atención'],'Otro':['Recepción','Limpieza','Almacén']};
+const ALLD=['Caja','Sala','Almacén','Probador','Barra','Cocina','Reparto','Carga','Preparación','Recepción','Consulta','Limpieza','Atención','Encargado'];
+const TYPES={libre:'No disponible',medico:'Médico',vac:'Vacaciones',just:'Permiso justificado'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const iso=d=>d.toISOString().slice(0,10);
+const toD=s=>new Date(s+'T12:00:00Z');
+const addDays=(s,n)=>{const d=toD(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const fmtD=s=>toD(s).toLocaleDateString('es-ES',{day:'numeric',month:'short',timeZone:'UTC'});
+const dow=s=>(toD(s).getUTCDay()+6)%7;
+const nextMonday=()=>{const t=new Date(),s=iso(new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate(),12)));return addDays(s,7-dow(s))};
+const todayStr=()=>{const t=new Date();return iso(new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate(),12)))};
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const dur=s=>(s.end-s.start)/60;
+const num=n=>String(Math.round(n*10)/10).replace('.',',');
+
+function week7(open,from,to){return DAYS.map((_,i)=>({open:i<open,from,to}))}
+/* Turno: hora de inicio, de fin y días en que se usa (1 = lunes) */
+const T=(from,to,d)=>({from,to,days:[0,1,2,3,4,5,6].map(i=>d.includes(String(i+1)))});
+function sample(){
+  const w=nextMonday();
+  const depts=['Caja','Sala','Almacén','Encargado'].map((n,i)=>({id:'d'+i,name:n,color:COLORS[i]}));
+  const locals=[{id:'l1',name:'Tienda Centro',days:week7(6,'10:00','21:00'),budget:400,boost:['d0','d1'],
+                 shifts:[T('10:00','14:00','123456'),T('10:00','17:00','123456'),T('12:00','20:00','123456'),T('14:00','21:00','12345'),T('15:00','22:00','6'),T('17:00','21:00','456')]}];
+  locals[0].days[5].to='22:00';
+  const mail=n=>n.normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase()+'@demo.test';
+  const E=(name,d,hours)=>({id:uid(),name,localId:'l1',depts:d.map(i=>'d'+i),hours,email:mail(name)});
+  const employees=[E('Lucía',[3],40),E('Marcos',[3,0],40),E('Nadia',[3,1],35),E('Iván',[0,1],35),E('Sofía',[0],30),E('Hugo',[1,2],35),E('Carla',[1],30),E('Omar',[2,1],24),E('Elena',[0,1],30),E('Noa',[1,2],20),E('Leo',[0,1,3],30),E('Alba',[1],30),E('Mario',[1,0],24),E('Julia',[1],20)];
+  const needs={l1:{d0:[0,1,0,1,1,0],d1:[0,1,1,1,1,1],d2:[1,0,0,0,0,0],d3:[0,1,0,1,1,0]}};
+  const A=(i,type,offs,status,extra={})=>({id:uid(),empId:employees[i].id,type,dates:offs.map(o=>addDays(w,o)),allDay:true,from:'09:00',to:'12:00',note:'',file:'',status,...extra});
+  const absences=[A(4,'vac',[0,1,2],'aprobada'),A(3,'medico',[8],'pendiente',{allDay:false,from:'09:00',to:'12:00',note:'Cita a las 10, llego después.'}),A(6,'libre',[12],'pendiente'),A(3,'medico',[1],'aprobada',{allDay:false,from:'09:00',to:'12:00'})];
+  return {company:{name:'Tienda Centro',sector:'Tienda'},depts,locals,employees,needs,absences,flags:{},plans:{},week:w,
+    v:9,ui:{role:'jefe',tab:'inicio',step:1,local:'l1',filter:'',me:''},demo:true};
+}
+function sampleNorte(){
+  const s=sample();
+  const E=(name,d,hours)=>({id:uid(),name,localId:'l1',depts:d.map(i=>'d'+i),hours,email:''});
+  const locals=[{id:'l1',name:'Outlet Norte',days:week7(7,'11:00','20:00'),budget:215,boost:['d0','d1'],
+                 shifts:[T('11:00','16:00','1234567'),T('11:00','18:00','12345'),T('14:00','20:00','12345'),T('11:00','19:00','67'),T('13:00','21:00','67')]}];
+  locals[0].days[5].to=locals[0].days[6].to='21:00';
+  return {...s,company:{name:'Outlet Norte',sector:'Tienda'},depts:s.depts.slice(0,2),locals,
+    employees:[E('Pablo',[0],35),E('Irene',[0,1],30),E('Dani',[1],30),E('Aitana',[1,0],30),E('Bruno',[0,1],30),E('Vera',[1,0],24),E('Marta',[0,1],20)],
+    needs:{l1:{d0:[0,1,1,1,1],d1:[1,0,1,0,1]}},absences:[]};
+}
+/* Tienda recién creada, pendiente de configurar */
+function blank(){
+  return {company:{name:'',sector:''},depts:[],locals:[{id:'l1',name:'',days:week7(6,'10:00','20:00'),shifts:[],budget:0,boost:[]}],employees:[],needs:{},absences:[],flags:{},plans:{},week:nextMonday(),v:9,
+    ui:{role:'jefe',tab:'inicio',step:1,local:'l1',filter:'',me:''},setup:{step:1},demo:false};
+}
+
+/* ---------- Cuentas y sesión (prototipo: todo queda en este navegador) ---------- */
+const mem={};
+const store={
+  get(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return mem[k]??null},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+};
+const COMP='cuadra-empresas-v3',SES='cuadra-sesion-v3',DATA=id=>'cuadra-tienda-v3-'+id;
+const ROLES={admin:'Administración',encargado:'Encargado',empleado:'Empleado'};
+/* C: empresa abierta; me: persona que ha entrado; S: tienda abierta (null en la vista de empresa) */
+let S=null,C=null,me=null,ses=null,cv='tiendas',confirmId='';
+const emptyAuth=()=>({mode:'entrar',err:'',company:'',cif:'',name:'',mail:'',code:''});
+let auth=emptyAuth();
+let draft=newDraft(), msg='', serr='', flash='', armed='', punchErr='';
+function newDraft(){return{type:'libre',dates:[],allDay:true,from:'09:00',to:'12:00',note:'',file:'',img:''}}
+const companies=()=>store.get(COMP)||[];
+function saveC(){const l=companies(),i=l.findIndex(x=>x.id===C.id);if(i<0)l.push(C);else l[i]=C;store.set(COMP,l)}
+function save(){if(ses?.sid&&S)store.set(DATA(ses.sid),S)}
+async function digest(t){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return'x'+h.toString(16)}
+}
+const newCode=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+function mailError(mail,exceptId){
+  if(!/^\S+@\S+\.\S+$/.test(mail))return'El correo no es válido';
+  return companies().some(c=>c.users.some(u=>u.email===mail&&u.id!==exceptId))?'Ya existe una cuenta con ese correo':'';
+}
+const userOf=empId=>C.users.find(u=>u.storeId===ses.sid&&u.empId===empId);
+const managerOf=sid=>C.users.find(u=>u.role==='encargado'&&u.storeId===sid);
+/* Crea, actualiza o retira la invitación según el correo de la ficha */
+function syncAccount(e){
+  const u=userOf(e.id);
+  if(u&&!u.invite)u.name=e.name;
+  else if(e.email){if(u){u.name=e.name;u.email=e.email}else C.users.push({id:uid(),name:e.name,email:e.email,role:'empleado',storeId:ses.sid,empId:e.id,invite:newCode()})}
+  else if(u)C.users=C.users.filter(x=>x!==u);
+  saveC();
+}
+function ensureDemo(){
+  if(companies().some(c=>c.id==='demo'&&c.v===11&&c.day===todayStr())&&store.get(DATA('demo-centro'))&&store.get(DATA('demo-norte')))return;
+  const centro=demoPunches(demoOpenShift(fill(sample()))),norte=demoPunches(fill(sampleNorte()));
+  store.set(DATA('demo-centro'),centro);store.set(DATA('demo-norte'),norte);
+  const users=[{id:'demo-admin',name:'Dirección',email:'direccion@demo.test',role:'admin'},
+    ...centro.employees.map((p,i)=>({id:i===0?'demo-enc':i===3?'demo-emp':'demo-u'+i,name:p.name,email:p.email,role:i===0?'encargado':'empleado',storeId:'demo-centro',empId:p.id,...(i>11?{invite:newCode()}:{})}))];
+  store.set(COMP,[...companies().filter(c=>c.id!=='demo'),{id:'demo',v:11,day:todayStr(),name:'Moda Centro',cif:'',users,stores:[{id:'demo-centro'},{id:'demo-norte'}]}]);
+}
+function enter(next){
+  const c=companies().find(x=>x.id===next.cid),u=c?.users.find(x=>x.id===next.uid);
+  if(!u)return false;
+  const sid=u.role==='admin'?next.sid||null:u.storeId,data=sid?store.get(DATA(sid)):null;
+  if(sid&&!data)return false;
+  if(u.role==='empleado'&&!data.employees.some(e=>e.id===u.empId))return false;
+  C=c;me=u;S=data;ses={cid:c.id,uid:u.id,sid};confirmId='';
+  /* Puestos guardados en plural por versiones anteriores */
+  S?.depts.forEach(d=>d.name={Cajas:'Caja',Encargados:'Encargado',Probadores:'Probador'}[d.name]||d.name);
+  if(S){S.ui.role=u.role==='empleado'?'emp':'jefe';S.ui.me=u.empId||'';S.ui.tab='';S.ui.filter='';S.ui.req='pendiente';S.ui.myreq='';S.claims??=[];S.punches??=[];S.week=monday(todayStr());S.ui.day=todayStr()}
+  store.set(SES,ses);draft=newDraft();msg=serr='';render();scrollTo(0,0);return true;
+}
+function openStore(sid){save();enter({...ses,sid})}
+function logout(){save();S=C=me=ses=null;cv='tiendas';store.del(SES);auth=emptyAuth();render();scrollTo(0,0)}
+async function submitAuth(){
+  const val=i=>document.getElementById(i)?.value.trim()||'',raw=i=>document.getElementById(i)?.value||'';
+  const fail=t=>{auth.err=t;render()};
+  Object.assign(auth,{company:val('a-company'),cif:val('a-cif'),name:val('a-name'),mail:val('a-mail').toLowerCase(),code:val('a-code').toUpperCase()});
+  const{mode,company,cif,name,mail,code}=auth,pass=raw('a-pass');
+  if(mode!=='entrar'){
+    if(!mail||!pass||(mode==='registro'&&(!company||!name))||(mode==='invitacion'&&!code))return fail('Complete los campos obligatorios');
+    if(pass.length<8)return fail('La contraseña debe tener al menos 8 caracteres');
+    if(pass!==raw('a-pass2'))return fail('Las contraseñas no coinciden');
+  }
+  const salt=uid()+uid();
+  if(mode==='registro'){
+    const error=mailError(mail);if(error)return fail(error);
+    const cid=uid(),id=uid();
+    C={id:cid,name:company,cif,stores:[],users:[{id,name,email:mail,role:'admin',salt,hash:await digest(salt+pass)}]};
+    saveC();auth=emptyAuth();enter({cid,uid:id});
+  }else if(mode==='invitacion'){
+    const c=companies().find(x=>x.users.some(u=>u.email===mail&&u.invite===code));
+    if(!c)return fail('El correo y el código no corresponden a ninguna invitación');
+    const u=c.users.find(x=>x.email===mail);
+    Object.assign(u,{salt,hash:await digest(salt+pass)});delete u.invite;C=c;saveC();auth=emptyAuth();enter({cid:c.id,uid:u.id});
+  }else{
+    for(const c of companies()){const u=c.users.find(x=>x.email===mail&&x.hash);
+      if(u&&u.hash===await digest(u.salt+pass)){auth=emptyAuth();enter({cid:c.id,uid:u.id});return}}
+    fail('Correo o contraseña incorrectos');
+  }
+}
+const emp=id=>S.employees.find(e=>e.id===id);
+const dept=id=>S.depts.find(d=>d.id===id)||{name:'Sin puesto',color:'#888'};
+const local=()=>S.locals.find(l=>l.id===S.ui.local)||S.locals[0];
+const dates=()=>[0,1,2,3,4,5,6].map(i=>addDays(S.week,i));
+const planKey=()=>local().id+'|'+S.week;
+const plan=()=>S.plans[planKey()];
+function flag(l,date){const f=S.flags[l.id+'|'+date];if(f)return f;const md=date.slice(5);return md==='12-25'||md==='01-01'?'cerrado':md==='12-24'||md==='12-31'?'alto':'normal'}
+const isOpen=(l,date)=>l.days[dow(date)].open&&flag(l,date)!=='cerrado';
+function span(l,date){const d=l.days[dow(date)];const a=mins(d.from);let b=mins(d.to);if(b<=a)b+=1440;return[a,b]}
+function turnTimes(l,date){
+  const[a,b]=span(l,date),wd=dow(date);
+  return l.shifts.map((t,i)=>{if(!t.days[wd])return null;let st=mins(t.from),en=mins(t.to);if(en<=st)en+=1440;st=Math.max(st,a);en=Math.min(en,b);return en-st>=120?[st,en,i]:null}).filter(Boolean);
+}
+function absent(eid,date,start,end){
+  return S.absences.some(x=>x.status==='aprobada'&&x.empId===eid&&x.dates.includes(date)&&(x.allDay||(mins(x.from)<end&&mins(x.to)>start)));
+}
+/* Motivo por el que una persona no puede hacer un turno, o '' si puede */
+function blocker(e,sh,shifts){
+  if(absent(e.id,sh.date,sh.start,sh.end))return'ausencia aprobada';
+  const mine=shifts.filter(x=>x.empId===e.id&&x.id!==sh.id);
+  if(mine.some(x=>x.date===sh.date))return'turno asignado ese día';
+  if(mine.length>=5)return'límite de 5 días';
+  if(mine.reduce((t,x)=>t+dur(x),0)+dur(sh)>e.hours)return'excede la jornada';
+  /* El descanso se comprueba también contra el domingo anterior y el lunes siguiente */
+  const at=x=>{const day=Math.floor(toD(x.date)/864e5)*1440;return[day+x.start,day+x.end]},[s,f]=at(sh);
+  const near=[addDays(sh.date,-1),addDays(sh.date,1)].filter(d=>monday(d)!==monday(sh.date))
+    .flatMap(d=>(S.plans[local().id+'|'+monday(d)]?.shifts||[]).filter(x=>x.empId===e.id&&x.date===d));
+  if([...mine,...near].some(x=>{const[a,b]=at(x);return s-b<720&&a-f<720}))return'descanso inferior a 12 h';
+  return'';
+}
+/* Reparte los turnos pendientes, empezando por los que menos personas pueden hacer */
+function assign(l,shifts,todo){
+  const team=S.employees.filter(e=>e.localId===l.id);let used=sumH(shifts);
+  while(todo.size){
+    let best=null,cands=null;
+    for(const sh of todo){
+      const c=team.filter(e=>e.depts.includes(sh.deptId)&&!blocker(e,sh,shifts));
+      if(!cands||c.length<cands.length){best=sh;cands=c}
+    }
+    todo.delete(best);
+    if(!cands.length||used+dur(best)>l.budget)continue;
+    const load=e=>shifts.filter(x=>x.empId===e.id).reduce((t,x)=>t+dur(x),0)/e.hours;
+    const same=e=>shifts.filter(x=>x.empId===e.id&&x.start===best.start).length;
+    cands.sort((a,b)=>Math.round(load(a)*4)-Math.round(load(b)*4)||same(a)-same(b)||load(a)-load(b)||a.depts.length-b.depts.length);
+    best.empId=cands[0].id;used+=dur(best);
+  }
+}
+/* El refuerzo va al último turno que cierra */
+const peakTurn=(l,d,today)=>today.filter(x=>S.needs[l.id]?.[d.id]?.[x[2]]).sort((x,y)=>y[1]-x[1]||y[0]-x[0])[0];
+/* all: genera también los días ya pasados (solo para los datos de ejemplo) */
+function generate(all){
+  const l=local(),now=todayStr(),old=plan(),shifts=all?[]:(old?.shifts.filter(s=>s.date<now)||[]),fresh=[];
+  for(const date of dates()){
+    if(!isOpen(l,date)||(!all&&date<now))continue;
+    const today=turnTimes(l,date);
+    for(const d of S.depts){
+      const need=t=>S.needs[l.id]?.[d.id]?.[t]||0;
+      const peak=flag(l,date)==='alto'&&l.boost.includes(d.id)?peakTurn(l,d,today)?.[2]:undefined;
+      for(const[start,end,t]of today){
+        const n=need(t)+(t===peak?1:0);
+        for(let i=0;i<n;i++){const x={id:uid(),date,deptId:d.id,empId:null,start,end};if(i>=need(t))x.extra=true;shifts.push(x);fresh.push(x)}
+      }
+    }
+  }
+  assign(l,shifts,new Set(fresh));
+  S.plans[planKey()]={shifts,published:old?.published||null,dirty:true};
+}
+function fillGaps(p){
+  const gaps=p.shifts.filter(s=>!s.empId&&s.date>=todayStr());
+  assign(local(),p.shifts,new Set(gaps));
+  const done=gaps.filter(s=>s.empId).length;if(done)p.dirty=true;
+  return[done,gaps.length-done];
+}
+const prevPlan=()=>S.plans[local().id+'|'+addDays(S.week,-7)];
+/* Copia la semana anterior; quien no pueda repetir deja el turno sin cubrir */
+function copyWeek(){
+  const l=local(),out=[];
+  for(const x of prevPlan().shifts){
+    const sh={...x,id:uid(),date:addDays(x.date,7)};
+    if(x.extra||sh.date<todayStr()||!isOpen(l,sh.date))continue;
+    const e=emp(sh.empId);if(!e||!e.depts.includes(sh.deptId)||blocker(e,sh,out))sh.empId=null;
+    out.push(sh);
+  }
+  S.plans[planKey()]={shifts:out,published:plan()?.published||null,dirty:true};
+  const gaps=out.filter(s=>!s.empId).length;
+  flash=gaps?`Semana copiada. ${plural(gaps,'turno queda','turnos quedan')} sin cubrir`:'Semana copiada';
+}
+function setDayType(day,type){
+  const l=local();S.flags[l.id+'|'+day]=type;
+  const p=S.plans[l.id+'|'+monday(day)];if(!p||day<todayStr())return;
+  const before=p.shifts.length;
+  p.shifts=p.shifts.filter(s=>!(s.date===day&&(type==='cerrado'||(s.extra&&type!=='alto'))));
+  if(p.shifts.length!==before)p.dirty=true;
+  if(type==='alto'){
+    for(const d of S.depts){
+      const x=l.boost.includes(d.id)&&!p.shifts.some(s=>s.date===day&&s.extra&&s.deptId===d.id)&&peakTurn(l,d,turnTimes(l,day));
+      if(x){p.shifts.push({id:uid(),date:day,deptId:d.id,empId:null,start:x[0],end:x[1],extra:true});p.dirty=true}
+    }
+    fillGaps(p);
+  }
+}
+/* Los turnos que chocan con una ausencia aprobada quedan sin cubrir */
+function freeShifts(a){
+  let n=0;
+  for(const p of Object.values(S.plans))for(const s of p.shifts)
+    if(s.empId===a.empId&&s.date>=todayStr()&&a.dates.includes(s.date)&&(a.allDay||(mins(a.from)<s.end&&mins(a.to)>s.start))){s.empId=null;p.dirty=true;n++}
+  return n;
+}
+/* ---------- Turnos libres que pide cubrir un empleado ---------- */
+const findShift=id=>{for(const p of Object.values(S.plans)){const x=p.shifts.find(s=>s.id===id);if(x)return[p,x]}return[]};
+const claims=()=>(S.claims||[]).filter(c=>{const[,x]=findShift(c.shiftId);return c.status==='pendiente'&&x&&!x.empId&&x.date>=todayStr()&&emp(c.empId)});
+const openFor=e=>Object.values(S.plans).filter(p=>p.published).flatMap(p=>p.shifts.filter(s=>!s.empId&&s.date>=todayStr()&&e.depts.includes(s.deptId)&&!blocker(e,s,p.shifts))).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+const pendingCount=()=>pending().length+claims().length;
+const shiftText=x=>`${DAYS[dow(x.date)]} ${fmtD(x.date)}, ${span2(x)}`;
+const claimRow=c=>{const e=emp(c.empId),[,x]=findShift(c.shiftId);return`<div class="item"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">Quiere cubrir ${shiftText(x)}, ${esc(dept(x.deptId).name)}</span></span></span><span class="row"><button data-act="claimno" data-id="${c.id}">Rechazar</button><button class="primary" data-act="claimok" data-id="${c.id}">Aceptar</button></span></div>`};
+/* ---------- Fichaje ---------- */
+const nowMin=()=>{const t=new Date();return t.getHours()*60+t.getMinutes()};
+/* El código cambia cada día y es distinto en cada tienda */
+const dayCode=()=>{let h=0;for(const c of ses.sid+todayStr())h=(h*31+c.charCodeAt(0))>>>0;return String(h%1000000).padStart(6,'0')};
+const qrSvg=text=>{const q=qrcode(0,'M');q.addData(text.normalize('NFD').replace(/[^\x20-\x7e]/g,''));q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
+const punchesOf=(id,date)=>(S.punches||[]).filter(p=>p.empId===id&&p.date===date);
+/* Entrada sin salida de hoy, o de anoche en turnos que pasan de medianoche */
+const openPunch=id=>(S.punches||[]).find(p=>p.empId===id&&p.out===null&&(p.date===todayStr()||(p.date===addDays(todayStr(),-1)&&nowMin()+1440-p.in<=960)));
+const published=(id,date)=>Object.values(S.plans).flatMap(p=>p.published||[]).filter(s=>s.empId===id&&s.date===date).sort((a,b)=>a.start-b.start);
+const workedOf=p=>p.out===null?0:(p.out-p.in)/60;
+const times2=p=>p.out===null?'entrada '+hm(p.in):hm(p.in)+'–'+hm(p.out);
+function punch(){
+  const e=emp(me.empId||S.ui.me),el=document.getElementById('pcode');
+  if(el.value.trim()!==dayCode()){punchErr='El código no es correcto. Mire el que aparece hoy bajo el QR de la tienda';return}
+  punchErr='';const open=openPunch(e.id),m=nowMin();
+  if(open){open.out=m+(open.date<todayStr()?1440:0);flash='Salida registrada a las '+hm(m)}
+  else{S.punches.push({id:uid(),empId:e.id,date:todayStr(),in:m,out:null});flash='Entrada registrada a las '+hm(m)}
+  el.value='';
+}
+function punchCard(e){
+  const open=openPunch(e.id),done=punchesOf(e.id,todayStr()).filter(p=>p.out!==null),shift=published(e.id,todayStr());
+  return`<section class="card"><div class="row between"><h2>${me.role==='encargado'?'Mi fichaje':'Fichaje'}</h2>${open?'<span class="pill aprobada">Trabajando</span>':''}</div>
+    <p class="soft">${shift.length?'Turno de hoy: '+shift.map(span2).join(' y '):'Hoy no tiene turno publicado'}${open?'. Entrada a las '+hm(open.in):done.length?'. Fichado: '+done.map(times2).join(', '):''}</p>
+    <label>Código de la tienda<br><input type="text" id="pcode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 cifras"></label>
+    ${punchErr?`<p class="note bad" role="alert">${punchErr}</p>`:''}
+    <button class="primary" data-act="punch">${open?'Fichar salida':'Fichar entrada'}</button></section>`;
+}
+function clockState(shift,list){
+  const now=nowMin();
+  if(list.some(p=>p.out===null))return['aprobada','Trabajando'];
+  if(list.length)return['','Completado'];
+  return shift.length&&now>shift[0].start+10?['rechazada','Sin fichar']:['pendiente','Pendiente'];
+}
+function clockRow(e,date){
+  const shift=published(e.id,date),list=punchesOf(e.id,date),[k,t]=clockState(shift,list),p=list[list.length-1];
+  const late=shift.length&&list.length?list[0].in-shift[0].start:0;
+  const notes=[shift.length?'Turno '+shift.map(span2).join(' y '):'Sin turno',list.length?'Fichaje: '+list.map(times2).join(', '):'',late>5?`entró ${late} min tarde`:'',list.some(x=>x.edited)?'corregido':''].filter(Boolean);
+  return`<div class="item"><span class="person">${av(e)}<span><b>${esc(e.name)}</b> ${date===todayStr()?`<span class="pill ${k}">${t}</span>`:`<span class="soft">${fmtD(date)}</span>`}<br><span class="soft">${notes[0]}${notes.length>1?'<br>'+notes.slice(1).join(', '):''}</span></span></span><span class="row"><button data-act="fix" data-id="${p?p.id:''}" data-v="${e.id}">Corregir</button></span></div>`;
+}
+function vClock(){
+  const today=todayStr(),week=monday(today),code=dayCode(),people=team();
+  const todays=people.filter(e=>published(e.id,today).length||punchesOf(e.id,today).length).sort((a,b)=>(published(a.id,today)[0]?.start??9999)-(published(b.id,today)[0]?.start??9999));
+  const open=(S.punches||[]).filter(p=>p.out===null&&p.date<today&&emp(p.empId)&&openPunch(p.empId)!==p);
+  const sums=people.map(e=>{
+    let plan=0;for(let d=week;d<=today;d=addDays(d,1))for(const x of published(e.id,d))if(d<today||x.end<=nowMin())plan+=dur(x);
+    const done=(S.punches||[]).filter(p=>p.empId===e.id&&p.date>=week).reduce((t,p)=>t+workedOf(p),0);
+    return[e,plan,done];
+  }).filter(x=>x[1]||x[2]);
+  const me2=me.role==='encargado'&&emp(me.empId);
+  return`<div class="head"><div><h1>Fichaje</h1><p class="soft">Hoy ${fmtD(today)}</p></div>${downloads&&(S.punches||[]).length?'<button data-act="exportclock">Descargar registro</button>':''}</div>
+  <div class="dash">
+    <section class="card qr ${me2?'':'wide'}"><div class="qrbox" role="img" aria-label="Código QR de fichaje">${qrSvg('Cuadra. Fichaje en '+S.company.name+'. Codigo '+code)}</div><div><h2>Código de hoy</h2><p class="code big">${code}</p><p class="soft">Cambia cada día. El equipo ficha desde «Mis turnos» con este código.</p></div></section>
+    ${me2?punchCard(me2):''}
+    <section class="card ${open.length?'':'left'}"><h2>Hoy en la tienda</h2>${todays.length?`<div class="list">${todays.map(e=>clockRow(e,today)).join('')}</div>`:'<p class="soft">Nadie tiene turno publicado hoy</p>'}</section>
+    <section class="card"><h2>Horas de esta semana</h2>${sums.length?`<div class="list">${sums.map(([e,plan,done])=>{const diff=Math.round((done-plan)*10)/10;return`<div class="item row1"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">Turnos terminados: ${num(plan)} h</span></span></span><span class="row">${Math.abs(diff)>=.5?`<span class="pill ${diff<0?'rechazada':'pendiente'}">${diff>0?'+':''}${num(diff)} h</span>`:''}<b>${num(done)} h</b></span></div>`}).join('')}</div>`:'<p class="soft">Todavía no hay turnos terminados</p>'}</section>
+    ${open.length?`<section class="card wide"><h2>Salidas sin fichar</h2><div class="list">${open.map(p=>clockRow(emp(p.empId),p.date)).join('')}</div></section>`:''}
+  </div>`;
+}
+function fixDialog(e,p){
+  const date=p?p.date:todayStr(),shift=published(e.id,date)[0];
+  dlg.innerHTML=`<div class="col"><h2>Fichaje de ${esc(e.name)}, ${fmtD(date)}</h2>
+    <div class="row">Entrada <input type="time" id="fin" aria-label="Entrada" value="${hm(p?p.in:shift?.start??540)}"> Salida <input type="time" id="fout" aria-label="Salida" value="${p&&p.out!==null?hm(p.out):date<todayStr()&&shift?hm(shift.end):''}"></div>
+    <p class="soft">El cambio queda marcado como corregido y se conserva el dato original.</p><p class="note bad" id="perr" hidden></p>
+    <div class="row"><button class="primary" id="ok">Guardar</button><button id="no">Cancelar</button></div></div>`;
+  const q=i=>dlg.querySelector('#'+i),fail=t=>{q('perr').textContent=t;q('perr').hidden=false};
+  q('ok').onclick=()=>{
+    if(!q('fin').value)return fail('Indique la hora de entrada');
+    const a=mins(q('fin').value);let b=q('fout').value?mins(q('fout').value):null;if(b!==null&&b<=a)b+=1440;
+    if(b!==null&&b-a>960)return fail('Revise las horas: son más de 16 h');
+    const edit={by:me.name,at:new Date().toISOString(),before:p?{in:p.in,out:p.out}:null};
+    if(p){(p.history??=[]).push(edit);Object.assign(p,{in:a,out:b,edited:true})}
+    else S.punches.push({id:uid(),empId:e.id,date,in:a,out:b,edited:true,history:[edit]});
+    dlg.close();render()};
+  q('no').onclick=()=>dlg.close();
+  dlg.showModal();
+}
+/* ---------- Exportar a Excel ---------- */
+let downloads=null;
+function exportCsv(){
+  const l=local(),month=S.ui.view!=='lista'&&S.ui.period==='mes',ds=month?monthDays():dates();
+  const text=x=>x.map(s=>span2(s)+' '+dept(s.deptId).name).join(' / ');
+  const rows=[['Empleado',...ds.map(d=>DAYS[dow(d)]+' '+fmtD(d)),'Total horas']];
+  for(const e of team()){
+    const per=ds.map(d=>shiftsOn(l,d).filter(s=>s.empId===e.id));
+    rows.push([e.name,...per.map((x,i)=>x.length?text(x):offOf(e,ds[i])?TYPES[offOf(e,ds[i]).type]:''),num(sumH(per.flat()))]);
+  }
+  const gaps=ds.map(d=>shiftsOn(l,d).filter(s=>!s.empId));
+  if(gaps.flat().length)rows.push(['Sin cubrir',...gaps.map(text),'']);
+  saveCsv('horario',ds[0],rows);
+}
+function saveCsv(kind,date,rows){
+  const cell=v=>{let t=String(v);if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
+  const where=local().name.normalize('NFD').replace(/[^a-zA-Z0-9]+/g,'-').toLowerCase();
+  downloads.save({filename:`${kind}-${where}-${date}.csv`,data:'\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')}).catch(e=>{if(e?.code!=='declined'){flash='No se ha podido descargar el archivo';render()}});
+}
+function exportClock(){
+  const rows=[['Empleado','Fecha','Entrada','Salida','Horas','Turno previsto','Corregido']];
+  for(const p of [...S.punches].sort((a,b)=>a.date.localeCompare(b.date)||a.in-b.in))
+    rows.push([emp(p.empId)?.name||'Empleado dado de baja',p.date,hm(p.in),p.out===null?'':hm(p.out),p.out===null?'':num(workedOf(p)),published(p.empId,p.date).map(span2).join(' / '),p.edited?'Sí':'']);
+  saveCsv('fichajes',todayStr(),rows);
+}
+function problems(p){
+  const l=local(),out=[],total=p.shifts.filter(s=>s.empId).reduce((t,s)=>t+dur(s),0);
+  for(const s of p.shifts){
+    const when=DAYS[dow(s.date)]+' '+hm(s.start)+'–'+hm(s.end);
+    if(!s.empId){
+      const team=S.employees.filter(e=>e.localId===l.id&&e.depts.includes(s.deptId));
+      const why={};team.forEach(e=>{const r=blocker(e,s,p.shifts)||'sin horas disponibles en la tienda';why[r]=(why[r]||0)+1});
+      out.push(`${when}, ${dept(s.deptId).name}: sin cobertura (${team.length?Object.entries(why).map(([r,n])=>r+': '+n).join('; '):'sin empleados en el puesto'})`);
+    }else{
+      const e=emp(s.empId);if(!e)continue;
+      const r=blocker(e,s,p.shifts);if(r)out.push(`${when}, ${e.name}: ${r}`);
+      if(dur(s)>9)out.push(`${when}, ${e.name}: turno de más de 9 h`);
+    }
+  }
+  if(total>l.budget)out.push(`Horas asignadas (${num(total)}) por encima de las disponibles (${l.budget})`);
+  return{list:[...new Set(out)],total};
+}
+
+/* Deja el ejemplo con todo el mes planificado; la semana actual del centro principal queda en borrador */
+function fill(state){const keep=S;S=state;const now=S.week,weeks=[...new Set(monthDays().map(monday))];
+  for(const w of weeks){S.week=w;generate(true);if(w<now){const p=plan();p.published=p.shifts.filter(s=>s.empId).map(s=>({...s}));p.dirty=false}}
+  S.week=now;S=keep;return state}
+function demoPunches(state){
+  const keep=S;S=state;const today=todayStr(),now=nowMin();S.punches=[];let n=0;
+  for(const e of S.employees)for(let d=monday(today);d<=today;d=addDays(d,1))for(const x of published(e.id,d)){
+    n++;const a=x.start+[-4,2,-1,0,-6,3,12][n%7],b=x.end+[1,-2,4,0,3,-1,2][n%7];
+    if(d===today&&(a>now||n%9===0))continue;
+    S.punches.push({id:uid(),empId:e.id,date:d,in:a,out:d<today||b<=now?b:null});
+  }
+  S=keep;return state}
+function demoOpenShift(state){
+  const keep=S;S=state;const ivan=S.employees[3],p=S.plans['l1|'+monday(todayStr())];
+  if(p?.published){
+    for(const d of dates().map((_,i)=>addDays(monday(todayStr()),i)).filter(d=>d>todayStr()&&isOpen(local(),d))){
+      const x={id:uid(),date:d,deptId:'d1',empId:null,start:mins('17:00'),end:mins('21:00')};
+      if(!blocker(ivan,x,p.shifts)){p.shifts.push(x);break}
+    }
+  }
+  S=keep;return state}
+const demoState=()=>fill(sample());
+/* ---------- Vistas ---------- */
+const ICON={fichaje:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',inicio:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',horario:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',ausencias:'M4 13l3-8h10l3 8v7H4zM4 13h5l1 3h4l1-3h5',equipo:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 7M18 15c2.500.8 4 3 4 6',tiendas:'M4 10h16l-2-6H6zM5 10v10h14V10M10 20v-6h4v6',empresa:'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3',config:'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6',turnos:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',ausencia:'M12 5v14M5 12h14'};
+const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const chip=(label,attrs,on,extra='')=>`<label class="chip"><input type="checkbox" ${attrs} ${on?'checked':''}>${extra}${esc(label)}</label>`;
+const opts=(list,val)=>list.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`).join('');
+const times=Array.from({length:48},(_,i)=>[hm(i*30),hm(i*30)]);
+const stepper=(act,val,attrs,label)=>`<span class="step"><button data-act="${act}" data-d="-1" ${attrs} aria-label="Quitar ${esc(label)}">−</button><b>${val}</b><button data-act="${act}" data-d="1" ${attrs} aria-label="Añadir ${esc(label)}">+</button></span>`;
+const tab=(label,act,v,on)=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+const seg=items=>`<div class="seg">${items.join('')}</div>`;
+const BRAND='<div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cuadra</div>';
+const av=e=>`<span class="av" style="--c:${dept(e.depts[0]).color}" aria-hidden="true">${esc((e.name||'?').slice(0,2))}</span>`;
+const tag=id=>`<span class="tag" style="--c:${dept(id).color}"><span class="dot" style="--c:${dept(id).color}"></span>${esc(dept(id).name)}</span>`;
+const short=m=>m%60?hm(m):String(Math.floor(m/60)%24);
+const span2=s=>hm(s.start)+'–'+hm(s.end);
+const pending=()=>S.absences.filter(a=>a.status==='pendiente');
+const pendingWeek=()=>{const ds=dates(),l=local();return pending().filter(a=>emp(a.empId)?.localId===l.id&&a.dates.some(d=>ds.includes(d)))};
+const team=()=>S.employees.filter(e=>e.localId===local().id);
+const hoursOf=(p,id)=>p?p.shifts.filter(s=>s.empId===id).reduce((t,s)=>t+dur(s),0):0;
+function selDay(){const ds=dates(),l=local();return ds.includes(S.ui.day)?S.ui.day:ds.find(d=>isOpen(l,d))||ds[0]}
+const weekNav=()=>`<div class="row"><button data-act="week" data-v="-7" aria-label="Semana anterior">‹</button><button data-act="today">Hoy</button><button data-act="week" data-v="7" aria-label="Semana siguiente">›</button></div>`;
+const weekTitle=()=>{const ds=dates();return`Del ${fmtD(ds[0])} al ${fmtD(ds[6])}`};
+const isPast=()=>S.week<monday(todayStr());
+function genButton(p){
+  if(isPast())return'';
+  const off=pendingWeek().length||!team().length?'disabled':'';
+  return`<button class="${p?'':'primary'}" data-act="generate" ${off}>${armed==='regen'?'Confirmar: se pierden los cambios a mano':p?'Volver a generar':'Generar horario'}</button>`
+    +(!p&&prevPlan()?`<button data-act="copyweek" ${off}>Copiar semana anterior</button>`:'')
+    +(p?.shifts.some(s=>!s.empId&&s.date>=todayStr())?'<button data-act="fillgaps">Cubrir huecos</button>':'');
+}
+const tile=(label,value,note,cls,attrs,extra='')=>`<button class="tile ${cls}" ${attrs}><span>${label}</span><b>${value}</b><small>${note}</small>${extra}</button>`;
+const plural=(n,one,many)=>n===1?'1 '+one:n+' '+many;
+const pendingIn=w=>pending().filter(a=>a.dates.some(d=>monday(d)===w));
+const planState=p=>!p?['rechazada','Sin generar']:!p.dirty?['aprobada','Publicado']:p.published?['pendiente','Cambios sin publicar']:['pendiente','Borrador'];
+function vHome(){
+  const l=local(),today=todayStr(),now=monday(today),pend=pending(),open=claims(),total=pend.length+open.length,nowM=nowMin();
+  const weeks=[0,7,14,21].map(n=>{const w=addDays(now,n),p=S.plans[l.id+'|'+w];return{w,p,gaps:p?p.shifts.filter(s=>!s.empId).length:0}});
+  const unpublished=weeks.filter(x=>!x.p||x.p.dirty),gaps=weeks.reduce((t,x)=>t+x.gaps,0);
+  const focus=weeks.find(x=>x.p?.dirty)||weeks.find(x=>x.p)||weeks[0];
+  /* Quién está en turno en este momento (incluye turnos que pasan de medianoche) */
+  const onShift=team().flatMap(e=>[...published(e.id,today).filter(x=>x.start<=nowM&&x.end>nowM),...published(e.id,addDays(today,-1)).filter(x=>x.end>1440&&x.end-1440>nowM).map(x=>({...x,start:x.start-1440,end:x.end-1440}))].map(x=>[e,x])).sort((a,b)=>a[1].end-b[1].end);
+  const kpi=(ic,value,label,cls,attrs)=>`<button class="kpi ${cls}" ${attrs}><span class="ic">${icon(ic)}</span><span><b>${value}</b><small>${label}</small></span></button>`;
+  let h=`<div class="head"><div><h1>Panel</h1><p class="soft">${esc(l.name)}, hoy ${fmtD(today)}</p></div></div>
+  <div class="kpis4">
+    ${kpi('ausencias',total,'Solicitudes',total?'warn':'','data-act="tab" data-v="ausencias"')}
+    ${kpi('horario',unpublished.length,'Por publicar',unpublished.length?'warn':'',`data-act="wview" data-v="${(unpublished[0]||focus).w}"`)}
+    ${kpi('turnos',gaps,'Sin cubrir',gaps?'bad':'',`data-act="wview" data-v="${(weeks.find(x=>x.gaps)||focus).w}"`)}
+    ${kpi('fichaje',onShift.length,'En turno ahora','','data-act="tab" data-v="fichaje"')}
+  </div>`;
+
+  /* Semana en curso: una casilla por día */
+  const wp=weeks[0].p,[wk,wt]=planState(wp);
+  const dayCell=d=>{
+    const openD=isOpen(l,d),sh=wp?wp.shifts.filter(x=>x.date===d):[],ok=sh.filter(x=>x.empId),miss=sh.length-ok.length,ppl=new Set(ok.map(x=>x.empId)).size,pc=sh.length?ok.length/sh.length*100:0;
+    return`<button class="dday ${d===today?'today':''} ${openD?'':'closed'} ${miss?'miss':''}" data-act="goday" data-v="${d}" aria-label="${DAYS[dow(d)]} ${fmtD(d)}${openD?', '+ppl+' personas'+(miss?', '+miss+' sin cubrir':''):', cerrado'}"><small>${DAYS[dow(d)]}</small><b>${toD(d).getUTCDate()}</b>${openD?`<span class="n">${wp?ppl:'–'}</span><span class="meter"><i style="width:${wp?pc:0}%"></i></span><em class="${miss?'':'pl'}">${miss?miss+' sin cubrir':wp?'personas':'&nbsp;'}</em>`:'<span class="n">–</span><span class="meter"></span><em>Cerrado</em>'}</button>`};
+  const weekCard=`<section class="card"><div class="row between"><div class="row"><h2>Esta semana</h2><span class="pill ${wk}">${wt}</span></div><button class="link" data-act="wview" data-v="${now}">Ver horario</button></div><div class="ddays">${[0,1,2,3,4,5,6].map(i=>dayCell(addDays(now,i))).join('')}</div></section>`;
+
+  /* Solicitudes por revisar */
+  const reqRows=open.slice(0,1).map(claimRow).join('')+pend.slice(0,3-Math.min(1,open.length)).map(a=>{const e=emp(a.empId);return e?`<div class="item"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">${TYPES[a.type]}, ${a.dates.map(fmtD).join(', ')}</span></span></span><span class="row"><button class="ib" data-act="reject" data-id="${a.id}" aria-label="Rechazar la solicitud de ${esc(e.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="ib ok" data-act="approve" data-id="${a.id}" aria-label="Aprobar la solicitud de ${esc(e.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button></span></div>`:''}).join('');
+  const requests=`<section class="card"><div class="row between"><h2>Solicitudes</h2><span class="pill ${total?'pendiente':''}">${total}</span></div>${total?`<div class="list">${reqRows}</div>${total>3?`<button class="link" data-act="tab" data-v="ausencias">Ver las ${total}</button>`:''}`:'<p class="empty">Todo al día</p>'}</section>`;
+
+  /* En turno ahora */
+  const shownNow=onShift.slice(0,5);
+  const onNow=`<section class="card"><div class="row between"><h2>En turno ahora</h2><span class="pill ${onShift.length?'aprobada':''}">${onShift.length}</span></div>${onShift.length?`<div class="list">${shownNow.map(([e,x])=>`<div class="item"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">${hm(x.start)}–${hm(x.end)}</span></span></span><span class="dotd" style="--c:${dept(x.deptId).color}" title="${esc(dept(x.deptId).name)}"></span></div>`).join('')}</div>${onShift.length>5?`<p class="soft">y ${onShift.length-5} más</p>`:''}`:'<p class="empty">Nadie en este momento</p>'}</section>`;
+
+  /* Horarios de las próximas semanas */
+  const schedule=`<section class="card"><h2>Horarios</h2><div class="list">${weeks.map(({w,p,gaps},i)=>{const[k,t]=planState(p),req=pendingIn(w).length,pc=p&&p.shifts.length?(p.shifts.length-gaps)/p.shifts.length*100:0;
+    const action=!p?(req?'<button data-act="tab" data-v="ausencias">Revisar</button>':`<button class="primary" data-act="wgen" data-v="${w}">Generar</button>`)
+      :p.dirty?`<button class="primary" data-act="wpub" data-v="${w}">Publicar</button>`:`<button data-act="wview" data-v="${w}">Ver</button>`;
+    return`<div class="item wk"><span><b>${i?'Del '+fmtD(w):'Esta semana'}</b> <span class="pill ${k}">${t}</span></span><span class="row">${action}</span><span class="meter wide" title="${p?Math.round(pc)+'% de turnos cubiertos':''}"><i style="width:${pc}%"></i></span></div>`}).join('')}</div></section>`;
+
+  return h+`<div class="dweek">${weekCard}</div><div class="d3">${requests}${onNow}${schedule}</div>`;
+}
+
+const hoursCard=l=>`<section class="card"><h2>Horario de apertura</h2>
+  ${l.days.map((d,i)=>`<div class="hours">${chip(DAYS[i],`data-f="open" data-id="${l.id}" data-i="${i}" id="o${i}"`,d.open)}
+    ${d.open?`<select id="a${i}" data-f="from" data-id="${l.id}" data-i="${i}" aria-label="${DAYS[i]}, abre">${opts(times,d.from)}</select><select id="b${i}" data-f="to" data-id="${l.id}" data-i="${i}" aria-label="${DAYS[i]}, cierra">${opts(times,d.to)}</select>`:'<span class="soft">Cerrado</span><span></span>'}</div>`).join('')}
+  <button data-act="copyday" data-id="${l.id}">Copiar el horario del lunes a todos los días abiertos</button></section>`;
+/* Horas que piden los turnos marcados frente a las que suma la plantilla */
+function needSummary(l){
+  const asked=dates().filter(d=>l.days[dow(d)].open).reduce((t,d)=>t+turnTimes(l,d).reduce((x,[a,b,i])=>x+(b-a)/60*S.depts.reduce((y,p)=>y+(S.needs[l.id]?.[p.id]?.[i]||0),0),0),0);
+  const have=S.employees.reduce((t,e)=>t+e.hours,0);
+  return`<p class="note ${asked>have?'warn':''}">Una semana completa necesita <b>${num(asked)} h</b> y su plantilla suma <b>${num(have)} h</b>.${asked>have?' Quedarán turnos sin cubrir: reduzca personas por turno o añada empleados.':''}</p>`;
+}
+function section(n){
+  const l=local();
+  if(n===1)return`<section class="card"><label class="field">Nombre de la tienda<input type="text" id="cname" data-f="cname" value="${esc(S.company.name)}"></label>
+    <h3>Tipo de negocio</h3><div class="row">${Object.keys(SECTORS).map(k=>chipBtn(k,'sector',k,S.company.sector===k)).join('')}</div></section>${hoursCard(l)}`;
+  if(n===2)return`<section class="card"><h2>Marque los puestos de su tienda</h2>
+    <div class="row">${[...new Set([...(SECTORS[S.company.sector]||[]),...(EXTRA[S.company.sector]||[]),...S.depts.map(d=>d.name)])].map((name,i)=>{const d=S.depts.find(x=>x.name===name);return chip(name,`data-f="dept" data-v="${esc(name)}" id="dp${i}"`,!!d,d?`<span class="dot" style="--c:${d.color}"></span>`:'')}).join('')}</div>
+    <div class="row"><input type="text" id="newdept" placeholder="Otro puesto" aria-label="Otro puesto"><button data-act="adddept">Añadir</button></div></section>`;
+  if(n===3)return`<section class="card"><h2>Añadir empleado</h2>
+    <div class="row"><input type="text" id="qn" placeholder="Nombre" aria-label="Nombre"><input type="email" id="qm" placeholder="Correo (opcional)" aria-label="Correo"><select id="qh" aria-label="Jornada semanal">${opts([10,15,20,24,25,30,35,37.5,40].map(h=>[h,num(h)+' h a la semana']),40)}</select></div>
+    <div>Puestos que puede cubrir<div class="row">${S.depts.map(d=>`<label class="chip"><input type="checkbox" class="qd" value="${d.id}">${esc(d.name)}</label>`).join('')}</div></div>
+    ${serr?`<p class="note bad" role="alert">${serr}</p>`:''}
+    <button data-act="quickadd">Añadir empleado</button></section>
+    ${S.employees.length?`<section class="card"><h2>Plantilla (${S.employees.length})</h2><div class="list">${S.employees.map(e=>`<div class="item"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">${num(e.hours)} h a la semana</span></span></span><span class="row">${e.depts.map(tag).join('')}<button class="link" data-act="quickdel" data-id="${e.id}">Quitar</button></span></div>`).join('')}</div></section>`:''}`;
+  if(n===4)return`<section class="card"><h2>Turnos que se usan en la tienda</h2>
+    ${l.shifts.map((t,i)=>`<div class="col" style="gap:8px;border-top:1px solid var(--line);padding-top:12px">
+      <div class="row between"><span class="row">De <select id="sf${i}" data-f="sfrom" data-id="${l.id}" data-i="${i}" aria-label="Inicio del turno">${opts(times,t.from)}</select> a <select id="st${i}" data-f="sto" data-id="${l.id}" data-i="${i}" aria-label="Fin del turno">${opts(times,t.to)}</select></span>${l.shifts.length>1?`<button class="link" data-act="delshift" data-id="${l.id}" data-i="${i}">Eliminar</button>`:''}</div>
+      ${l.days.some((x,k)=>x.open&&t.days[k]&&Math.min(mins(t.to)>mins(t.from)?mins(t.to):mins(t.to)+1440,mins(x.to)>mins(x.from)?mins(x.to):mins(x.to)+1440)-Math.max(mins(t.from),mins(x.from))>=120)?'':'<p class="note warn">Este turno queda fuera del horario de apertura y no se usará</p>'}
+      <div class="week" style="gap:4px">${DAYS.map((d,k)=>`<label class="chip" style="flex-direction:column;gap:2px;padding:5px 0;font-size:.72rem"><input type="checkbox" id="sd${i}${k}" data-f="sday" data-id="${l.id}" data-i="${i}" data-v="${k}" ${t.days[k]?'checked':''}>${d}</label>`).join('')}</div></div>`).join('')}
+    <button data-act="addshift" data-id="${l.id}">Añadir turno</button></section>`;
+  return`<section class="card"><h2>Personas necesarias en cada turno</h2>
+    <div class="list">${S.depts.map(d=>`<div class="item">${tag(d.id)}<span class="row">${l.shifts.map((sh,t)=>`<span class="row"><span class="soft">${short(mins(sh.from))}–${short(mins(sh.to))}</span>${stepper('need',S.needs[l.id]?.[d.id]?.[t]||0,`data-id="${d.id}" data-t="${t}"`,'persona en '+d.name)}</span>`).join('')}${chip('1 persona más en días de refuerzo',`data-f="boost" data-v="${d.id}" id="bo${d.id}"`,l.boost.includes(d.id))}</span></div>`).join('')}</div>
+    ${needSummary(l)}
+    <label class="field">Máximo de horas a la semana en la tienda<input type="number" id="budget" data-f="budget" min="0" step="1" value="${l.budget}"></label></section>`;
+}
+const STEPS=['Horario','Puestos','Empleados','Turnos','Personal'];
+function vSetup(){
+  const n=S.setup.step,title=['Datos y horario de la tienda','Puestos','Empleados','Turnos','Personal necesario'][n-1];
+  return`<div class="wizard col"><div class="row between">${BRAND}${me.role==='admin'?'<button class="link" data-act="stores">Guardar y salir</button>':'<button class="link" data-act="logout">Cerrar sesión</button>'}</div>
+    <ol class="progress" aria-label="Paso ${n} de 5">${STEPS.map((t,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}">${t}</li>`).join('')}</ol>
+    <h1>${title}</h1>${section(n)}
+    ${serr&&n!==3?`<p class="note bad" role="alert">${serr}</p>`:''}
+    <div class="row between">${n>1?'<button data-act="back">Anterior</button>':'<span></span>'}<button class="primary" data-act="next">${n<5?'Continuar':'Terminar configuración'}</button></div></div>`;
+}
+/* Comprueba el paso actual y prepara el siguiente */
+function nextStep(){
+  const n=S.setup.step,l=local();
+  const error=[
+    !S.company.name.trim()?'Escriba el nombre de la tienda':!S.company.sector?'Elija el tipo de negocio':!l.days.some(d=>d.open)?'Marque al menos un día de apertura':'',
+    S.depts.length?'':'Marque al menos un puesto',
+    !S.employees.length?'Añada al menos un empleado':S.employees.some(e=>!e.depts.length)?'Todos los empleados necesitan un puesto':'',
+    l.shifts.some(t=>!t.days.some(Boolean))?'Cada turno necesita al menos un día':'',
+    Object.values(S.needs[l.id]||{}).some(a=>a.some(Boolean))?'':'Indique cuántas personas necesita en algún turno'
+  ][n-1];
+  if(error){serr=error;return}
+  if(n===3&&!l.shifts.length){
+    const d=l.days.find(x=>x.open),a=mins(d.from);let b=mins(d.to);if(b<=a)b+=1440;const len=Math.min(420,b-a);
+    const days=l.days.map((x,i)=>x.open?i+1:'').join('');l.shifts=[T(hm(a),hm(a+len),days)];if(b-a>len)l.shifts.push(T(hm(b-len),hm(b),days));
+  }
+  if(n===4){const need=S.needs[l.id]??={};S.depts.forEach(d=>need[d.id]??=l.shifts.map(()=>S.employees.some(e=>e.depts.includes(d.id))?1:0));
+    if(!l.budget)l.budget=Math.ceil(S.employees.reduce((t,e)=>t+e.hours,0))}
+  if(n===3&&serr)serr='';
+  if(n===5){delete S.setup;S.ui.tab='inicio';return}
+  S.setup.step=n+1;
+}
+function vConfig(){
+  const tabs=[[1,'Tienda y horario'],[2,'Puestos'],[4,'Turnos'],[5,'Personal necesario']],st=tabs.some(t=>t[0]===S.ui.step)?S.ui.step:1;
+  return`<h1>Ajustes de la tienda</h1><div class="row">${tabs.map(([k,t])=>chipBtn(t,'step',k,st===k)).join('')}</div>${section(st)}${me.role==='admin'&&st===1?`<section class="card row between"><span><b>Eliminar esta tienda</b><br><span class="soft">Se borran sus empleados, horarios y solicitudes</span></span><button data-act="dropstore">${armed==='drop'?'Confirmar eliminación':'Eliminar tienda'}</button></section>`:''}`;
+}
+const chipBtn=(label,act,v,on)=>`<button data-act="${act}" data-v="${v}" aria-pressed="${on}" class="${on?'primary':''}">${label}</button>`;
+
+const inDept=id=>S.employees.filter(e=>id==='none'?!e.depts.length:e.depts.includes(id));
+const teamFilter=()=>S.ui.team==='none'&&inDept('none').length?'none':S.depts.some(d=>d.id===S.ui.team)?S.ui.team:'';
+function vTeam(){
+  const f=teamFilter(),d=S.depts.find(x=>x.id===f),list=f?inDept(f):S.employees,none=inDept('none').length;
+  const chipF=(id,name,count,color)=>`<button data-act="teamf" data-v="${id}" aria-pressed="${f===id}">${color?`<i style="--c:${color}"></i>`:''}${esc(name)} (${count})</button>`;
+  const needed=d&&(S.needs[local().id]?.[d.id]||[]).some(Boolean);
+  return`<div class="head"><div><h1>Empleados</h1></div><div class="row"><button data-act="dept">Nuevo puesto</button><button class="primary" data-act="addemp">Nuevo empleado</button></div></div>
+  <div class="legend" role="group" aria-label="Filtrar por puesto">${chipF('','Todos',S.employees.length)}${S.depts.map(x=>chipF(x.id,x.name,inDept(x.id).length,x.color)).join('')}${none?chipF('none','Sin puesto',none):''}</div>
+  ${d?`<section class="card"><div class="row between"><h2>${esc(d.name)}</h2><button data-act="dept" data-id="${d.id}">Asignar empleados y editar puesto</button></div>
+    ${needed?'':'<div class="note warn row between"><span>Sin personal asignado a ningún turno</span><button data-act="needs">Indicar personal necesario</button></div>'}</section>`:''}
+  ${f==='none'?'<p class="note warn">Sin puesto no entran en los horarios</p>':''}
+  ${list.length?`<div class="people">${list.map(e=>`<button class="card" data-act="person" data-id="${e.id}"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">${num(e.hours)} h a la semana</span></span></span><span class="row">${e.depts.map(tag).join('')}</span></button>`).join('')}</div>`:`<p class="note">${d?'Todavía no hay nadie en este puesto':'Sin empleados registrados'}</p>`}`;
+}
+/* Los turnos desde esta semana que ya no encajan con sus puestos quedan sin cubrir */
+function release(e){
+  const now=monday(todayStr());
+  for(const p of Object.values(S.plans))for(const s of p.shifts)if(s.empId===e.id&&s.date>=now&&!e.depts.includes(s.deptId)){s.empId=null;p.dirty=true}
+}
+/* ---------- Vista de empresa ---------- */
+function vStores(){
+  const week=nextMonday();
+  const card=({id},i)=>{
+    const d=store.get(DATA(id));if(!d)return'';
+    const m=managerOf(id),p=d.plans['l1|'+week],gaps=p?p.shifts.filter(s=>!s.empId).length:0,pend=d.absences.filter(a=>a.status==='pendiente').length;
+    return`<section class="card"><div class="row between"><h2>${esc(d.company.name||'Tienda sin nombre')}</h2>${d.setup?'<span class="pill pendiente">Sin terminar</span>':''}</div>
+      ${d.setup?'<p class="soft">Falta completar la configuración</p>':`<div class="stats"><div><span>Empleados</span><b>${d.employees.length}</b></div><div><span>Sin cubrir</span><b>${p?gaps:'—'}</b></div><div><span>Solicitudes</span><b>${pend}</b></div></div>
+      <p class="soft">Semana del ${fmtD(week)}: ${!p?'horario sin generar':p.dirty?'horario en borrador':'horario publicado'}</p>`}
+      <div class="row between">${m?`<span><b>${esc(m.name)}</b><br><span class="soft">Encargado</span></span><span class="row">${m.invite?`<button class="link" data-act="showinvite" data-id="${m.id}">Ver invitación</button>`:''}<button class="link" data-act="delmanager" data-id="${m.id}">${confirmId===m.id?'Confirmar':'Quitar'}</button></span>`:`<span class="soft">Sin encargado</span><button data-act="addmanager" data-id="${id}">Invitar encargado</button>`}</div>
+      <div class="row between"><button class="primary" data-act="openstore" data-id="${id}">${d.setup?'Continuar configuración':'Gestionar tienda'}</button>${d.setup?`<button class="link" data-act="delstore" data-id="${id}">${confirmId===id?'Confirmar':'Eliminar'}</button>`:''}</div></section>`;
+  };
+  const n=C.stores.length;
+  const ready=C.stores.map(x=>store.get(DATA(x.id))).filter(d=>d&&!d.setup),sumOf=f=>ready.reduce((t,d)=>t+f(d),0);
+  const pend=sumOf(d=>[...d.absences,...(d.claims||[])].filter(a=>a.status==='pendiente').length),open=ready.filter(d=>{const p=d.plans['l1|'+week];return!p||p.dirty}).length,
+    gaps=sumOf(d=>d.plans['l1|'+week]?.shifts.filter(s=>!s.empId).length||0);
+  const tiles=ready.length?`<div class="tiles">
+    ${tile('Solicitudes pendientes',pend,pend?'en todas las tiendas':'Todo revisado',pend?'warn':'','tabindex="-1"')}
+    ${tile('Horarios por publicar',open,'semana del '+fmtD(week),open?'warn':'','tabindex="-1"')}
+    ${tile('Turnos sin cubrir',gaps,'semana del '+fmtD(week),gaps?'bad':'','tabindex="-1"')}
+    ${tile('Empleados',sumOf(d=>d.employees.length),plural(ready.length,'tienda activa','tiendas activas'),'','tabindex="-1"')}</div>`:'';
+  return`<div class="head"><div><h1>Panel general</h1><p class="soft">${n===0?'Sin tiendas todavía':plural(n,'tienda','tiendas')}</p></div><button class="primary" data-act="newstore">Nueva tienda</button></div>
+    ${tiles}
+    ${n?`<div class="grid">${C.stores.map(card).join('')}</div>`:'<section class="card"><h2>Cree su primera tienda</h2><p class="soft">Indique su horario, puestos, empleados y turnos en 5 pasos.</p></section>'}`;
+}
+function vCompany(){
+  return`<h1>Empresa</h1><section class="card"><h2>Datos de la empresa</h2>
+    <label class="field">Razón social<input type="text" id="co-name" data-f="coname" value="${esc(C.name)}"></label>
+    <label class="field">CIF (opcional)<input type="text" id="co-cif" data-f="cocif" value="${esc(C.cif)}"></label></section>
+    <section class="card"><h2>Su cuenta</h2><p><b>${esc(me.name)}</b><br><span class="soft">${esc(me.email)}, ${ROLES[me.role]}</span></p></section>`;
+}
+function absenceCard(a,manage){
+  const e=emp(a.empId)||{name:'Empleado eliminado',depts:[]};
+  return `<section class="card"><div class="row between"><span class="person">${av(e)}<span><b>${esc(e.name)}</b><br><span class="soft">${TYPES[a.type]}</span></span></span><span class="pill ${a.status}">${a.status[0].toUpperCase()+a.status.slice(1)}</span></div>
+    <p><b>${a.dates.map(d=>DAYS[dow(d)]+' '+fmtD(d)).join(', ')}</b><br><span class="soft">${a.allDay?'Todo el día':'De '+a.from+' a '+a.to}</span></p>
+    ${a.note?`<p>${esc(a.note)}</p>`:''}${a.file?`<p class="soft">Justificante: ${esc(a.file)}</p>`:''}${a.img?`<img class="proof" alt="Justificante adjunto" src="${a.img}">`:''}
+    ${!manage&&a.status==='pendiente'?`<button data-act="cancel" data-id="${a.id}">Cancelar solicitud</button>`:''}
+    ${manage?`<div class="row">${a.status!=='aprobada'?`<button class="primary" data-act="approve" data-id="${a.id}">Aprobar</button>`:''}${a.status!=='rechazada'?`<button data-act="reject" data-id="${a.id}">Rechazar</button>`:''}</div>`:''}</section>`;
+}
+/* Botones para filtrar solicitudes por estado; '' son todas */
+const STATES=[['pendiente','Pendientes'],['aprobada','Aprobadas'],['rechazada','Rechazadas'],['','Todas']];
+const stateFilter=(list,current,act)=>`<div class="legend" role="group" aria-label="Filtrar por estado">${STATES.map(([k,t])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${current===k}">${t} (${list.filter(a=>!k||a.status===k).length})</button>`).join('')}</div>`;
+const byState=(list,k)=>k?list.filter(a=>a.status===k):[...list].sort((a,b)=>(b.status==='pendiente')-(a.status==='pendiente'));
+const emptyState=k=>k?'No hay solicitudes '+k+'s':'No hay solicitudes';
+function vAbsences(){
+  const f=S.ui.req??'pendiente',list=byState(S.absences,f);
+  const open=f==='pendiente'||!f?claims():[];
+  return `<h1>Solicitudes</h1>${stateFilter(S.absences,f,'req')}
+    ${open.length?`<section class="card"><h2>Turnos libres solicitados</h2><div class="list">${open.map(claimRow).join('')}</div></section>`:''}
+    ${list.length?`<div class="grid">${list.map(a=>absenceCard(a,true)).join('')}</div>`:open.length?'':`<p class="note">${emptyState(f)}</p>`}`;
+}
+
+const isWide=()=>matchMedia('(min-width:900px)').matches;
+const inkOn=c=>{const n=parseInt(c.slice(1),16),l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return l>135?'#132a33':'#ffffff'};
+const style=d=>`--c:${d.color};--fg:${inkOn(d.color)}`;
+const at=(row,c)=>`grid-row:${row};grid-column:${c}`;
+const monday=d=>addDays(d,-dow(d));
+const offOf=(e,d)=>S.absences.find(a=>a.status==='aprobada'&&a.empId===e.id&&a.dates.includes(d));
+const shiftsOn=(l,d)=>(S.plans[l.id+'|'+monday(d)]?.shifts||[]).filter(s=>s.date===d);
+const sumH=list=>list.filter(s=>s.empId).reduce((t,s)=>t+dur(s),0);
+/* El mes es el del jueves de la semana seleccionada */
+function monthDays(){const ym=addDays(S.week,3).slice(0,7),out=[];for(let d=ym+'-01';d.startsWith(ym);d=addDays(d,1))out.push(d);return out}
+const monthName=()=>{const t=toD(addDays(S.week,3)).toLocaleDateString('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});return t[0].toUpperCase()+t.slice(1)};
+const missingWeeks=()=>[...new Set(monthDays().map(monday))].filter(w=>w>=monday(todayStr())&&!S.plans[local().id+'|'+w]);
+const sum=(label,h,people,gaps)=>`<div class="kpis"><div class="main"><span>${label}</span><b>${num(h)} h</b></div><div><span>Personas</span><b>${people}</b></div><div class="${gaps?'bad':''}"><span>Sin cubrir</span><b>${gaps}</b></div></div>`;
+const person=(row,e,sub,cls='')=>`<span class="nm ${cls}" style="${at(row,1)}">${av(e)}<span>${esc(e.name)}<small>${sub}</small></span></span>`;
+
+/* Día: una fila por persona y las horas en columnas */
+function daySheet(p,day,rows,list){
+  const l=local(),[a,b]=span(l,day),wide=isWide();
+  const from=Math.floor(Math.min(a,...list.map(s=>s.start))/60)*60,to=Math.ceil(Math.max(b,...list.map(s=>s.end))/60)*60;
+  const half=(to-from)/30,hours=Array.from({length:half/2},(_,i)=>from+i*60);
+  const col=t=>Math.max(0,Math.min(half,Math.round((t-from)/30)))+2,hc=i=>(i*2+2)+'/span 2';
+  const cells=row=>hours.map((h,i)=>`<span class="cell ${i%2?'alt':''}" style="${at(row,hc(i))}"></span>`).join('');
+  const block=(s,row)=>{const d=dept(s.deptId),gap=!s.empId;return`<button class="blk ${gap?'gap':''}" style="${at(row,col(s.start)+'/'+col(s.end))};${style(d)}" data-act="edit" data-id="${s.id}" title="${span2(s)} ${esc(d.name)}">${wide&&dur(s)>=4?span2(s):short(s.start)+'–'+short(s.end)}<small>${esc(d.name)}</small></button>`};
+  const first=e=>Math.min(9999,...list.filter(s=>s.empId===e.id).map(s=>s.start));
+  const people=rows.filter(e=>list.some(s=>s.empId===e.id)||offOf(e,day)).sort((x,y)=>first(x)-first(y)||x.name.localeCompare(y.name));
+  let r=1,out=`<span class="th stick" style="${at(1,1)};padding-left:10px">Empleado</span>${hours.map((h,i)=>`<span class="th" style="${at(1,hc(i))}">${wide?hm(h):short(h)}</span>`).join('')}<span class="th" style="${at(1,half+2)};text-align:center">Horas</span>`;
+  for(const e of people){
+    r++;const mine=list.filter(s=>s.empId===e.id),o=offOf(e,day);
+    out+=person(r,e,num(e.hours)+' h/sem')+cells(r);
+    if(o){const os=o.allDay?from:mins(o.from),oe=o.allDay?to:mins(o.to);if(oe>from&&os<to)out+=`<span class="off" style="${at(r,col(os)+'/'+col(oe))}">${TYPES[o.type]}</span>`}
+    out+=mine.map(s=>block(s,r)).join('')+`<span class="tot" style="${at(r,half+2)}">${mine.length?num(sumH(mine))+' h':''}</span>`;
+  }
+  const gaps=list.filter(s=>!s.empId);
+  for(const s of gaps){r++;out+=`<span class="nm" style="${at(r,1)};color:var(--bad)">Sin cubrir</span>${cells(r)}${block(s,r)}<span class="tot" style="${at(r,half+2)}"></span>`}
+  r++;
+  out+=`<span class="foot first" style="${at(r,1)}">Personas</span>${hours.map((h,i)=>{const now=list.filter(s=>s.start<h+60&&s.end>h),ok=now.filter(s=>s.empId).length;return`<span class="foot ${ok<now.length?'low':''}" style="${at(r,hc(i))}">${ok<now.length?ok+'/'+now.length:ok}</span>`}).join('')}<span class="foot sum" style="${at(r,half+2)}">${num(sumH(list))} h</span>`;
+  const resting=rows.filter(e=>!people.includes(e));
+  return sum('Total de horas del día',sumH(list),people.filter(e=>list.some(s=>s.empId===e.id)).length,gaps.length)
+    +`<div class="scroll"><div class="sheet" style="min-width:560px;grid-template-columns:minmax(108px,170px) repeat(${half},minmax(0,1fr)) 52px">${out}</div></div>`
+    +(resting.length?`<p class="soft"><b>Libran:</b> ${resting.map(e=>esc(e.name)).join(', ')}</p>`:'');
+}
+
+/* Semana: una fila por persona y una columna por día */
+function weekSheet(p,rows,show){
+  const l=local(),ds=dates(),names={normal:'',alto:'Refuerzo',cerrado:'Cerrado'};
+  const block=s=>{const d=dept(s.deptId),gap=!s.empId;return`<button class="blk ${gap?'gap':''}" style="${style(d)}" data-act="edit" data-id="${s.id}" title="${span2(s)} ${esc(d.name)}">${short(s.start)}–${short(s.end)}<small>${esc(d.name)}</small></button>`};
+  let r=1,out=`<span class="th stick" style="${at(1,1)};padding-left:10px">Empleado</span>`;
+  ds.forEach((d,i)=>{const f=l.days[dow(d)].open?flag(l,d):'cerrado';out+=`<button class="dh ${f}" style="${at(1,i+2)}" data-act="goday" data-v="${d}" title="Ver el detalle del día">${DAYS[dow(d)]}<b>${toD(d).getUTCDate()}</b><span>${names[f]}</span></button>`});
+  out+=`<span class="th" style="${at(1,9)};text-align:center">Horas</span>`;
+  const all=ds.flatMap(d=>p.shifts.filter(s=>s.date===d&&show(s)));
+  for(const e of rows){
+    r++;const mine=all.filter(s=>s.empId===e.id),h=sumH(mine);
+    out+=person(r,e,num(e.hours)+' h/sem','stick');
+    ds.forEach((d,i)=>{const today=mine.filter(s=>s.date===d),o=offOf(e,d),open=isOpen(l,d);
+      out+=`<span class="col-cell ${open?'':'closed'}" style="${at(r,i+2)}">${o?`<span class="off">${TYPES[o.type]}</span>`:''}${today.map(block).join('')}${open&&!today.length&&!(o&&o.allDay)?`<button class="plus" data-act="new" data-v="${d}" data-id="${e.id}" aria-label="Añadir turno a ${esc(e.name)} el ${fmtD(d)}">+</button>`:''}</span>`});
+    out+=`<span class="tot" style="${at(r,9)}" title="${num(h)} h de ${num(e.hours)} h de contrato">${num(h)}/${num(e.hours)}<s><i style="width:${Math.min(100,h/e.hours*100)}%"></i></s></span>`;
+  }
+  const gaps=all.filter(s=>!s.empId);
+  if(gaps.length){r++;out+=`<span class="nm stick" style="${at(r,1)};color:var(--bad)">Sin cubrir</span>${ds.map((d,i)=>`<span class="col-cell" style="${at(r,i+2)}">${gaps.filter(s=>s.date===d).map(block).join('')}</span>`).join('')}<span class="tot" style="${at(r,9)}"></span>`}
+  r++;
+  out+=`<span class="foot first stick" style="${at(r,1)}">Horas del día</span>${ds.map((d,i)=>`<span class="foot" style="${at(r,i+2)}">${num(sumH(all.filter(s=>s.date===d)))} h</span>`).join('')}<span class="foot sum" style="${at(r,9)}">${num(sumH(all))} h</span>`;
+  return sum('Total de horas de la semana',sumH(all),new Set(all.filter(s=>s.empId).map(s=>s.empId)).size,gaps.length)
+    +`<div class="scroll"><div class="sheet" style="min-width:640px;grid-template-columns:minmax(108px,170px) repeat(7,minmax(0,1fr)) 56px">${out}</div></div>`;
+}
+
+/* Mes: una celda por persona y día con las horas trabajadas */
+function monthSheet(rows,show){
+  const l=local(),ds=monthDays(),n=ds.length,miss=missingWeeks().length;
+  const data=ds.map(d=>shiftsOn(l,d).filter(show)),all=data.flat();
+  const wk=d=>dow(d)===0?'wk':'';
+  let r=1,out=`<span class="th stick" style="${at(1,1)};padding-left:10px">Empleado</span>${ds.map((d,i)=>`<button class="dh ${!isOpen(l,d)?'cerrado':flag(l,d)} ${wk(d)}" style="${at(1,i+2)}" data-act="goday" data-v="${d}" aria-label="Ver ${fmtD(d)}">${DAYS[dow(d)][0]}<b>${toD(d).getUTCDate()}</b></button>`).join('')}<span class="th" style="${at(1,n+2)};text-align:center">Total</span>`;
+  for(const e of rows){
+    r++;out+=person(r,e,num(e.hours)+' h/sem','stick');
+    ds.forEach((d,i)=>{const mine=data[i].filter(s=>s.empId===e.id),o=offOf(e,d);
+      out+=`<button class="mcell ${isOpen(l,d)?'':'closed'} ${wk(d)}" style="${at(r,i+2)}" data-act="goday" data-v="${d}" aria-label="${esc(e.name)}, ${fmtD(d)}" title="${mine.map(span2).join(', ')}">${mine.length?mine.map(s=>`<i style="${style(dept(s.deptId))}">${num(dur(s))}</i>`).join(''):o?'<i class="hatch"></i>':''}</button>`});
+    out+=`<span class="tot" style="${at(r,n+2)}">${num(sumH(all.filter(s=>s.empId===e.id)))} h</span>`;
+  }
+  r++;
+  out+=`<span class="foot first stick" style="${at(r,1)}">Horas del día</span>${data.map((x,i)=>`<span class="foot mfoot ${x.some(s=>!s.empId)?'low':''}" style="${at(r,i+2)}">${x.length?num(sumH(x)):''}</span>`).join('')}<span class="foot sum" style="${at(r,n+2)}">${num(sumH(all))} h</span>`;
+  return sum('Total de horas del mes',sumH(all),new Set(all.filter(s=>s.empId).map(s=>s.empId)).size,all.filter(s=>!s.empId).length)
+    +(miss?`<div class="note warn row between"><span>${miss===1?'1 semana':miss+' semanas'} del mes sin generar</span><button data-act="fillmonth">Generar mes</button></div>`:'')
+    +`<div class="scroll"><div class="sheet" style="min-width:${180+n*25}px;grid-template-columns:150px repeat(${n},minmax(24px,1fr)) 58px">${out}</div></div>`;
+}
+
+function vPlan(){
+  const l=local(),p=plan(),ds=dates(),people=team(),pend=pendingWeek(),byDept=S.ui.filter;
+  const view=S.ui.view==='lista'?'lista':'horas',period=view==='lista'?'dia':S.ui.period||'dia',month=period==='mes';
+  const show=s=>!byDept||s.deptId===byDept;
+  const rows=people.filter(e=>!byDept||e.depts.includes(byDept));
+  const nav=month?`<div class="row"><button data-act="month" data-v="-1" aria-label="Mes anterior">‹</button><button data-act="month" data-v="1" aria-label="Mes siguiente">›</button></div>`:weekNav();
+  let h=`<div class="head"><div><h1>Horario</h1><div class="row" style="margin-top:6px;gap:12px;flex-wrap:nowrap">${nav}<p class="soft" style="margin:0">${month?monthName():weekTitle()}</p></div></div><div class="row">${downloads&&(p||month)?'<button data-act="export">Descargar Excel</button>':''}${month?'':genButton(p)+(p&&!isPast()?`<button class="primary" data-act="publish" ${p.dirty?'':'disabled'}>${p.dirty?'Publicar a empleados':'Publicado'}</button>`:'')}</div></div>
+    <div class="row between">${seg([tab('Lista','view','lista',view==='lista'),tab('Cuadrante','view','horas',view==='horas')])}${view==='horas'?seg([['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k,t])=>tab(t,'period',k,period===k))):''}</div>
+    <div class="legend">${[{id:'',name:'Todos'},...S.depts].map(d=>`<button data-act="filter" data-v="${d.id}" aria-pressed="${byDept===d.id}">${d.id?`<i style="--c:${d.color}"></i>`:''}${esc(d.name)}</button>`).join('')}</div>`;
+  if(pend.length&&!month)h+=`<div class="note warn row between"><span>Solicitudes pendientes en esta semana</span><button data-act="tab" data-v="ausencias">Revisar ${pend.length}</button></div>`;
+  if(!people.length)return h+'<p class="note warn">La tienda no tiene empleados</p>';
+  if(p?.stale&&!month&&!isPast())h+='<p class="note warn">Han cambiado los ajustes de la tienda. Vuelva a generar el horario para aplicarlos</p>';
+  if(month)return h+monthSheet(rows,show);
+  const dayClass=d=>l.days[dow(d)].open?flag(l,d):'cerrado';
+  if(period==='semana')h+=p?weekSheet(p,rows,show):`<p class="note">${isPast()?'Semana pasada sin horario':'Horario sin generar'}</p>`;
+  else{
+    const day=selDay(),f=dayClass(day),list=p?p.shifts.filter(s=>s.date===day&&show(s)).sort((a,b)=>a.start-b.start||a.deptId.localeCompare(b.deptId)):[],offs=rows.filter(e=>offOf(e,day)),grid=view==='horas'&&p&&isOpen(l,day);
+    h+=`<div class="days">${ds.map(d=>`<button data-act="day" data-v="${d}" aria-pressed="${d===day}">${DAYS[dow(d)]}<b>${toD(d).getUTCDate()}</b><span class="${p?.shifts.some(s=>s.date===d&&!s.empId)?'has':'no'}"></span></button>`).join('')}</div>
+    <section class="card"><div class="row between"><h2>${DAYS[dow(day)]} ${fmtD(day)}</h2>${l.days[dow(day)].open?`<label class="row">Tipo de día <select id="dtype" data-f="dtype" data-v="${day}">${opts([['normal','Normal'],['alto','Refuerzo (más personal)'],['cerrado','Cerrado']],f)}</select></label>`:'<span class="pill rechazada">Cerrado</span>'}</div>
+    ${grid?daySheet(p,day,rows,list):''}
+    ${view==='lista'&&list.length?sum('Total de horas del día',sumH(list),new Set(list.filter(s=>s.empId).map(s=>s.empId)).size,list.filter(s=>!s.empId).length)+`<div class="list">${list.map(s=>{const e=emp(s.empId);return`<button class="item" data-act="edit" data-id="${s.id}"><span class="person">${e?av(e):'<span class="av" style="--c:#a32d2d">!</span>'}<span><b>${e?esc(e.name):'Sin cubrir'}</b><br><span class="soft">${span2(s)}</span></span></span>${tag(s.deptId)}</button>`}).join('')}</div>`:''}
+    ${!grid&&!(view==='lista'&&list.length)?`<p class="soft">${isOpen(l,day)?p?'Sin turnos':'Horario sin generar':'Tienda cerrada'}</p>`:''}
+    ${(grid?[]:offs).map(e=>{const o=offOf(e,day);return`<div class="row between"><span class="person">${av(e)}<b>${esc(e.name)}</b></span><span class="pill pendiente">${TYPES[o.type]}${o.allDay?'':' '+o.from+'–'+o.to}</span></div>`}).join('')}
+    ${p&&isOpen(l,day)?`<button data-act="newday" data-v="${day}">Añadir turno</button>`:''}</section>`;
+  }
+  if(p){const{list:w,total}=problems(p);
+    h+=(w.length?`<div class="note bad"><b>Incidencias de la semana (${w.length})</b><ul>${w.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${w.length>6?`<p>y ${w.length-6} más.</p>`:''}</div>`:'<p class="note">Cobertura completa, sin incidencias</p>')+`<p class="soft">${num(total)} h asignadas de ${l.budget} h semanales disponibles</p>`;
+  }
+  return h;
+}
+
+function vMine(){
+  const e=emp(S.ui.me)||S.employees[0];
+  if(!e)return'<p class="note">Sin empleados registrados</p>';
+  S.ui.me=e.id;
+  let h=`<div class="narrow col"><div class="person">${av(e)}<h1>${esc(e.name)}</h1></div>`;
+  if(S.ui.tab==='turnos'){
+    const mine=Object.values(S.plans).flatMap(p=>p.published||[]).filter(s=>s.empId===e.id&&s.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);
+    const week=monday(todayStr()),total=Object.values(S.plans).flatMap(p=>p.published||[]).filter(s=>s.empId===e.id&&monday(s.date)===week).reduce((t,s)=>t+dur(s),0);
+    const free=openFor(e),asked=id=>(S.claims||[]).find(c=>c.shiftId===id&&c.empId===e.id);
+    const freeCard=free.length?`<section class="card"><h2>Turnos libres</h2><div class="list">${free.map(s=>{const c=asked(s.id);return`<div class="item"><span><b>${DAYS[dow(s.date)]} ${fmtD(s.date)}</b><br><span class="soft">${span2(s)}, ${esc(dept(s.deptId).name)}</span></span>${c?`<span class="pill ${c.status}">${c.status==='pendiente'?'Solicitado':'Rechazado'}</span>`:`<button class="primary" data-act="claim" data-id="${s.id}">Me apunto</button>`}</div>`}).join('')}</div></section>`:'';
+    h+=`<p class="soft">Esta semana: <b>${num(total)} h</b> de ${num(e.hours)} h</p>${punchCard(e)}`;
+    return h+(mine.length?`<section class="card"><h2>Próximos turnos</h2><div class="list">${mine.map(s=>`<div class="item"><span><b>${DAYS[dow(s.date)]} ${fmtD(s.date)}</b><br><span class="soft">${span2(s)}${dur(s)>6?', con pausa de 15 min':''}</span></span>${tag(s.deptId)}</div>`).join('')}</div></section>`:'<p class="note">Sin turnos publicados</p>')+freeCard+'</div>';
+  }
+  const start=monday(todayStr()),cal=Array.from({length:28},(_,i)=>addDays(start,i)),extra=draft.type==='medico'||draft.type==='just';
+  h+=`<section class="card"><h2>Nueva solicitud</h2>
+    <div class="row">${Object.entries(TYPES).map(([k,t])=>chipBtn(t,'type',k,draft.type===k)).join('')}</div>
+    <h3>Fechas</h3><div class="cal">${DAYS.map(d=>`<span>${d}</span>`).join('')}${cal.map(d=>`<label><input type="checkbox" id="c${d}" data-f="day" data-v="${d}" ${draft.dates.includes(d)?'checked':''} ${d<todayStr()?'disabled':''} aria-label="${fmtD(d)}">${toD(d).getUTCDate()}</label>`).join('')}</div>
+    <p class="soft">Del ${fmtD(cal[0])} al ${fmtD(cal[27])}</p>
+    ${seg([tab('Todo el día','allday',1,draft.allDay),tab('Por horas','allday',0,!draft.allDay)])}
+    ${draft.allDay?'':`<div class="row">De <select id="dfrom" data-f="dfrom" aria-label="Desde">${opts(times,draft.from)}</select> a <select id="dto" data-f="dto" aria-label="Hasta">${opts(times,draft.to)}</select></div>`}
+    ${extra?`<label>Observaciones<textarea id="dnote" data-f="dnote" maxlength="300" placeholder="Opcional. No incluir diagnósticos">${esc(draft.note)}</textarea></label>
+      <label>Justificante<br><input type="file" id="dfile" data-f="dfile" accept="image/*,.pdf"></label>${draft.file?`<p class="soft">Archivo: ${esc(draft.file)}</p>`:''}`:''}
+    ${msg?`<p class="note warn">${msg}</p>`:''}
+    <button class="primary" data-act="send">Enviar</button></section>`;
+  const list=S.absences.filter(a=>a.empId===e.id);
+  const f=S.ui.myreq||'',shown=byState(list,f);
+  return h+(list.length?`<h2>Mis solicitudes</h2>${stateFilter(list,f,'myreq')}${shown.length?shown.map(a=>absenceCard(a,false)).join(''):`<p class="note">${emptyState(f)}</p>`}`:'')+'</div>';
+}
+
+function vAuth(){
+  const m=auth.mode,registro=m==='registro',invitacion=m==='invitacion';
+  const input=(id,label,type,value='',extra='')=>`<label>${label}<input type="${type}" id="${id}" value="${esc(value)}" ${extra}></label>`;
+  const passwords=input('a-pass',invitacion?'Cree su contraseña':'Contraseña','password','','autocomplete="new-password"')+input('a-pass2','Repetir contraseña','password','','autocomplete="new-password"');
+  return`<div class="auth"><div class="auth-side">${BRAND}<h2>Los horarios de todas tus tiendas, en un solo sitio</h2><p>Turnos, fichaje y solicitudes para empresas con uno o varios locales.</p></div>
+  <div class="auth-main"><div class="auth-box col"><h1>${registro?'Registrar empresa':invitacion?'Activar invitación':'Iniciar sesión'}</h1>
+    ${registro?input('a-company','Nombre de la empresa','text',auth.company)+input('a-cif','CIF (opcional)','text',auth.cif)+input('a-name','Su nombre','text',auth.name)+input('a-mail','Su correo','email',auth.mail)+passwords
+     :invitacion?input('a-mail','Correo','email',auth.mail)+input('a-code','Código de invitación','text',auth.code,'maxlength="6" autocapitalize="characters"')+passwords
+     :input('a-mail','Correo','email',auth.mail,'autocomplete="username"')+input('a-pass','Contraseña','password','','autocomplete="current-password"')}
+    ${auth.err?`<p class="note bad" role="alert">${auth.err}</p>`:''}
+    <button class="primary" data-act="submit">${registro?'Crear cuenta de empresa':invitacion?'Activar cuenta':'Entrar'}</button>
+    <div class="links">${m==='entrar'?'<button class="link" data-act="mode" data-v="registro">Registrar mi empresa</button><button class="link" data-act="mode" data-v="invitacion">He recibido una invitación</button>':'<button class="link" data-act="mode" data-v="entrar">Volver a iniciar sesión</button>'}</div>
+    <div class="demo"><span class="soft">Ver una empresa de ejemplo como</span><button data-act="demo" data-v="demo-admin">Empresa</button><button data-act="demo" data-v="demo-enc">Encargado</button><button data-act="demo" data-v="demo-emp">Empleado</button></div>
+    <p class="soft">Prototipo: no use contraseñas reales.</p></div></div></div>`;
+}
+function render(){
+  const $=i=>document.getElementById(i),app=document.querySelector('.app'),focus=document.activeElement?.id;
+  const done=()=>{if(focus)$(focus)?.focus({preventScroll:true})};
+  $('auth').hidden=!!ses;app.hidden=!ses;
+  if(!ses){$('auth').innerHTML=vAuth();$('main').innerHTML='';done();return}
+  $('auth').innerHTML='';
+  const wizard=S?.setup&&S.ui.role==='jefe';
+  app.classList.toggle('setup',!!wizard);
+  if(wizard){$('side').innerHTML=$('bar').innerHTML=$('dock').innerHTML='';$('main').innerHTML=vSetup();done();save();return}
+  const boss=S?.ui.role==='jefe',admin=me.role==='admin',n=boss?pendingCount():0;
+  const tabs=!S?[['tiendas','Panel'],['empresa','Empresa']]:boss?[['inicio','Panel'],['horario','Horario'],['fichaje','Fichaje'],['ausencias','Solicitudes'],['equipo','Empleados'],['config','Ajustes']]:[['turnos','Mis turnos'],['ausencia','Solicitudes']];
+  if(S&&!tabs.some(t=>t[0]===S.ui.tab))S.ui.tab=tabs[0][0];
+  const current=S?S.ui.tab:cv;
+  const nav=tabs.map(([k,t])=>`<button data-act="${S?'tab':'cv'}" data-v="${k}" ${current===k?'aria-current="page"':''}>${icon(k)}<span>${t}</span>${k==='ausencias'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+  const back=admin&&S?'<button data-act="stores">Panel general</button>':'';
+  $('side').innerHTML=`${BRAND}<div><b>${esc(C.name)}</b>${S?`<br>${esc(S.company.name)}`:''}</div><nav>${nav}</nav><div class="foot">${back}<span class="soft"><b>${esc(me.name)}</b><br>${ROLES[me.role]}</span><button data-act="logout">Cerrar sesión</button></div>`;
+  $('bar').innerHTML=`${BRAND}<span class="row">${admin&&S?'<button class="link" data-act="stores">Panel general</button>':''}<button class="link" data-act="logout">Cerrar sesión</button></span>`;
+  $('dock').innerHTML=nav;
+  $('main').innerHTML=(flash?`<p class="note" role="status">${flash}</p>`:'')+(!S?(cv==='empresa'?vCompany():vStores()):!boss?vMine():({inicio:vHome,horario:vPlan,ausencias:vAbsences,equipo:vTeam,config:vConfig,fichaje:vClock})[S.ui.tab]());
+  done();save();
+}
+
+/* Ficha de una persona */
+function personDialog(e,isNew){
+  const u=isNew?null:userOf(e.id),active=u&&!u.invite;
+  dlg.innerHTML=`<div class="col"><h2>${isNew?'Nuevo empleado':esc(e.name)}</h2>
+    <label>Nombre<br><input type="text" id="pn" value="${esc(e.name)}"></label>
+    <label>Correo<br><input type="email" id="pm" value="${esc(active?u.email:e.email)}" ${active?'readonly':''}></label>
+    <label>Jornada semanal<br><select id="ph">${opts([...new Set([10,15,20,21,24,25,30,35,37.5,40,e.hours])].sort((a,b)=>a-b).map(n=>[n,num(n)+' h a la semana']),e.hours)}</select></label>
+    <div>Puestos<div class="row">${S.depts.length?S.depts.map(d=>`<label class="chip"><input type="checkbox" value="${d.id}" ${e.depts.includes(d.id)?'checked':''}>${esc(d.name)}</label>`).join(''):'<span class="soft">Sin puestos definidos</span>'}</div></div>
+    ${u?.invite?`<p>Código de invitación: <b class="code">${u.invite}</b></p>`:''}
+    ${active&&u!==me?'<button class="link" id="reset">Restablecer contraseña</button>':''}
+    <p class="note bad" id="perr" hidden></p>
+    <div class="row between"><button class="primary" id="ok">Guardar</button><button id="no">Cancelar</button>${isNew||u===me?'':'<button class="link" id="del">Eliminar</button>'}</div></div>`;
+  const q=i=>dlg.querySelector('#'+i),fail=t=>{q('perr').textContent=t;q('perr').hidden=false};let sure=false;
+  q('ok').onclick=()=>{const name=q('pn').value.trim(),email=q('pm').value.trim().toLowerCase();
+    if(!name)return fail('El nombre es obligatorio');
+    const error=email&&!active?mailError(email,u?.id):'';if(error)return fail(error);
+    Object.assign(e,{name,email,hours:+q('ph').value,depts:[...dlg.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value)});
+    if(isNew)S.employees.push(e);release(e);syncAccount(e);dlg.close();render()};
+  q('no').onclick=()=>dlg.close();
+  if(q('reset'))q('reset').onclick=()=>{delete u.hash;delete u.salt;u.invite=newCode();saveC();dlg.close();inviteDialog(u)};
+  if(q('del'))q('del').onclick=()=>{if(!sure){sure=true;q('del').textContent='Confirmar';return}
+    S.employees=S.employees.filter(x=>x!==e);Object.values(S.plans).forEach(p=>p.shifts.forEach(s=>{if(s.empId===e.id)s.empId=null}));
+    if(u){if(u.role==='empleado')C.users=C.users.filter(x=>x!==u);else delete u.empId;saveC()}
+    dlg.close();render()};
+  dlg.showModal();
+}
+function inviteDialog(u){
+  dlg.innerHTML=`<div class="col"><h2>Invitación de ${esc(u.name)}</h2><p>Correo: <b>${esc(u.email)}</b><br>Código: <b class="code">${u.invite}</b></p><button class="primary" id="ok">Entendido</button></div>`;
+  dlg.querySelector('#ok').onclick=()=>dlg.close();
+  dlg.showModal();
+}
+function managerDialog(sid){
+  dlg.innerHTML=`<div class="col"><h2>Invitar encargado</h2><p class="soft">Solo verá y gestionará esta tienda.</p>
+    <label>Nombre<br><input type="text" id="mn"></label><label>Correo<br><input type="email" id="mm"></label>
+    <p class="note bad" id="perr" hidden></p><div class="row between"><button class="primary" id="ok">Crear invitación</button><button id="no">Cancelar</button></div></div>`;
+  const q=i=>dlg.querySelector('#'+i);
+  q('ok').onclick=()=>{const name=q('mn').value.trim(),email=q('mm').value.trim().toLowerCase(),error=!name?'El nombre es obligatorio':mailError(email);
+    if(error){q('perr').textContent=error;q('perr').hidden=false;return}
+    const u={id:uid(),name,email,role:'encargado',storeId:sid,invite:newCode()};C.users.push(u);saveC();dlg.close();render();inviteDialog(u)};
+  q('no').onclick=()=>dlg.close();
+  dlg.showModal();
+}
+/* Crear o editar un puesto y marcar quién trabaja en él */
+function stale(){const now=monday(todayStr());for(const[k,p]of Object.entries(S.plans))if(k.split('|')[1]>=now)p.stale=true}
+function removeDept(d){
+  const now=todayStr();
+  S.depts=S.depts.filter(x=>x!==d);S.employees.forEach(e=>e.depts=e.depts.filter(i=>i!==d.id));
+  for(const l of S.locals){delete S.needs[l.id]?.[d.id];l.boost=l.boost.filter(i=>i!==d.id)}
+  for(const p of Object.values(S.plans)){const n=p.shifts.length;p.shifts=p.shifts.filter(s=>s.deptId!==d.id||s.date<now);if(p.shifts.length!==n)p.dirty=true}
+}
+function deptDialog(d){
+  dlg.innerHTML=`<div class="col"><h2>${d?'Editar puesto':'Nuevo puesto'}</h2>
+    <label>Nombre del puesto<br><input type="text" id="dn" value="${esc(d?.name||'')}" placeholder="Por ejemplo, Probador"></label>
+    <div>Empleados en este puesto<div class="row">${S.employees.map(e=>`<label class="chip"><input type="checkbox" value="${e.id}" ${d&&e.depts.includes(d.id)?'checked':''}>${esc(e.name)}</label>`).join('')||'<span class="soft">Sin empleados registrados</span>'}</div></div>
+    <p class="note bad" id="perr" hidden></p>
+    <div class="row between"><button class="primary" id="ok">Guardar</button><button id="no">Cancelar</button>${d?'<button class="link" id="del">Eliminar puesto</button>':''}</div></div>`;
+  const q=i=>dlg.querySelector('#'+i);let sure=false;
+  q('ok').onclick=()=>{
+    const name=q('dn').value.trim(),error=!name?'El nombre es obligatorio':S.depts.some(x=>x!==d&&x.name.toLowerCase()===name.toLowerCase())?'Ya existe un puesto con ese nombre':'';
+    if(error){q('perr').textContent=error;q('perr').hidden=false;return}
+    const chosen=[...dlg.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
+    let x=d;
+    if(x)x.name=name;else{x={id:uid(),name,color:COLORS.find(c=>!S.depts.some(p=>p.color===c))||COLORS[S.depts.length%COLORS.length]};S.depts.push(x)}
+    for(const e of S.employees){const want=chosen.includes(e.id),has=e.depts.includes(x.id);
+      if(want&&!has)e.depts.push(x.id);else if(!want&&has){e.depts=e.depts.filter(i=>i!==x.id);release(e)}}
+    S.ui.team=x.id;dlg.close();render()};
+  q('no').onclick=()=>dlg.close();
+  if(d)q('del').onclick=()=>{if(!sure){sure=true;q('del').textContent='Confirmar eliminación';return}
+    removeDept(d);
+    S.ui.team=S.ui.filter='';dlg.close();render()};
+  dlg.showModal();
+}
+/* ---------- Editor de un turno ---------- */
+const dlg=document.getElementById('dlg');
+function editor(sh,isNew){
+  const p=plan(),l=local(),e0=emp(sh.empId);
+  const team=S.employees.filter(e=>e.localId===l.id);
+  dlg.innerHTML=`<div class="col"><h2>${DAYS[dow(sh.date)]} ${fmtD(sh.date)}</h2>
+    <label>Puesto<br><select id="sd">${opts(S.depts.map(d=>[d.id,d.name]),sh.deptId||e0?.depts[0])}</select></label>
+    <div class="row">De <select id="sa" aria-label="Inicio">${opts(times,hm(sh.start))}</select> a <select id="sb" aria-label="Fin">${opts(times,hm(sh.end))}</select></div>
+    <label>Empleado<br><select id="sp"></select></label>
+    <p class="note" id="info" hidden></p><p class="note bad" id="perr" hidden></p>
+    <div class="row between"><button class="primary" id="ok">Guardar</button><button id="no">Cancelar</button>${isNew?'':'<button class="link" id="del">Eliminar</button>'}</div></div>`;
+  const q=i=>dlg.querySelector('#'+i),done=()=>{p.dirty=true;p.manual=true;dlg.close();render()};
+  const read=()=>{const a=mins(q('sa').value);let b=mins(q('sb').value);if(b<=a)b+=1440;return{...sh,deptId:q('sd').value,start:a,end:b}};
+  const refresh=chosen=>{
+    const x=read(),free=[],busy=[];
+    for(const e of team){const why=!e.depts.includes(x.deptId)?'otro puesto':blocker(e,x,p.shifts);(why?busy:free).push([e.id,e.name+(why?' ('+why+')':'')])}
+    q('sp').innerHTML=`<option value="">Sin cubrir</option><optgroup label="Disponibles">${opts(free,chosen)}</optgroup><optgroup label="No disponibles">${opts(busy,chosen)}</optgroup>`;
+    q('info').textContent='Incluye una pausa mínima de 15 minutos';q('info').hidden=dur(x)<=6;
+  };
+  refresh(sh.empId||'');
+  for(const i of['sd','sa','sb'])q(i).onchange=()=>refresh(q('sp').value);
+  q('ok').onclick=()=>{const x=read();
+    if(dur(x)>12){q('perr').textContent='Revise las horas: el turno dura '+num(dur(x))+' h';q('perr').hidden=false;return}
+    Object.assign(sh,{empId:q('sp').value||null,deptId:x.deptId,start:x.start,end:x.end});if(isNew)p.shifts.push(sh);done()};
+  q('no').onclick=()=>dlg.close();
+  if(q('del'))q('del').onclick=()=>{p.shifts=p.shifts.filter(x=>x!==sh);done()};
+  dlg.showModal();
+}
+
+/* ---------- Acciones ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const{act,v,id}=b.dataset,d=+b.dataset.d;
+  if(act==='mode'){auth={...emptyAuth(),mode:v};render();return}
+  if(act==='submit'){submitAuth();return}
+  if(act==='demo'){ensureDemo();enter({cid:'demo',uid:v});return}
+  if(!ses)return;
+  if(act==='logout'){logout();return}
+  if(me.role==='admin'){
+    const sure=confirmId===id;if(act!=='delstore'&&act!=='delmanager')confirmId='';
+    switch(act){
+      case'stores':save();S=null;ses.sid=null;cv='tiendas';store.set(SES,ses);render();scrollTo(0,0);return;
+      case'cv':cv=v;render();return;
+      case'openstore':openStore(id);return;
+      case'newstore':{const sid=uid();store.set(DATA(sid),blank());C.stores.push({id:sid});saveC();openStore(sid);return}
+      case'delstore':if(!sure){confirmId=id}else{confirmId='';C.stores=C.stores.filter(x=>x.id!==id);C.users=C.users.filter(u=>u.storeId!==id);saveC();store.del(DATA(id))}render();return;
+      case'addmanager':managerDialog(id);return;
+      case'showinvite':inviteDialog(C.users.find(u=>u.id===id));return;
+      case'delmanager':if(!sure){confirmId=id}else{confirmId='';const u=C.users.find(x=>x.id===id);
+          /* Si además está en plantilla, conserva su cuenta como empleado */
+          if(u.empId)u.role='empleado';else C.users=C.users.filter(x=>x!==u);saveC()}render();return;
+    }
+  }
+  if(!S)return;
+  if(act!=='generate'&&act!=='dropstore')armed='';
+  flash='';
+  const L=S.locals.find(x=>x.id===id);
+  msg='';serr='';
+  switch(act){
+    case'next':nextStep();render();scrollTo(0,0);return;
+    case'back':S.setup.step--;break;
+    case'quickadd':{const q=i=>document.getElementById(i),name=q('qn').value.trim(),email=q('qm').value.trim().toLowerCase(),depts=[...document.querySelectorAll('.qd:checked')].map(x=>x.value);
+      serr=!name?'Escriba el nombre del empleado':!depts.length?'Marque al menos un puesto':email?mailError(email):'';
+      /* Si hay un error se conserva lo escrito */
+      if(serr){const keep={qn:q('qn').value,qm:q('qm').value,qh:q('qh').value};render();for(const k in keep)q(k).value=keep[k];depts.forEach(d=>document.querySelector(`.qd[value="${d}"]`).checked=true);return}
+      const e={id:uid(),name,email,localId:local().id,depts,hours:+q('qh').value};S.employees.push(e);syncAccount(e);q('qn').value=q('qm').value='';break}
+    case'quickdel':S.employees=S.employees.filter(e=>e.id!==id);C.users=C.users.filter(u=>!(u.storeId===ses.sid&&u.empId===id&&u.role==='empleado'));saveC();break;
+    case'tab':S.ui.tab=v;if(v==='ausencias')S.ui.req='pendiente';break;
+    case'req':S.ui.req=v;break;
+    case'myreq':S.ui.myreq=v;break;
+    case'step':S.ui.step=+v;break;
+    case'filter':S.ui.filter=v;break;
+    case'sector':S.company.sector=v;if(!S.depts.length||(S.setup&&!S.employees.length))S.depts=SECTORS[v].map((n,i)=>({id:uid(),name:n,color:COLORS[i]}));break;
+    case'copyday':{const m=L.days[0];L.days.forEach(x=>{if(x.open){x.from=m.from;x.to=m.to}});break}
+    case'addshift':stale();L.shifts.push(T('10:00','14:00','12345'));break;
+    case'delshift':stale();L.shifts.splice(+b.dataset.i,1);Object.values(S.needs[L.id]||{}).forEach(a=>a.splice(+b.dataset.i,1));break;
+    case'adddept':{const n=document.getElementById('newdept').value.trim();if(n&&!S.depts.some(x=>x.name.toLowerCase()===n.toLowerCase()))S.depts.push({id:uid(),name:n,color:COLORS[S.depts.length%COLORS.length]});document.getElementById('newdept').value='';break}
+    case'teamf':S.ui.team=v;break;
+    case'dept':deptDialog(S.depts.find(x=>x.id===id));return;
+    case'needs':S.ui.tab='config';S.ui.step=5;break;
+    case'addemp':personDialog({id:uid(),name:'',localId:local().id,depts:S.depts.some(x=>x.id===teamFilter())?[teamFilter()]:[],hours:40,email:''},true);return;
+    case'person':personDialog(emp(id),false);return;
+    case'day':S.ui.day=v;break;
+    case'view':S.ui.view=v;break;
+    case'period':S.ui.period=v;break;
+    case'month':{const d=addDays(S.week,3).slice(0,7).split('-').map(Number),x=iso(new Date(Date.UTC(d[0],d[1]-1+Number(v),4,12)));S.week=monday(x);break}
+    case'fillmonth':{const keep=S.week,ws=missingWeeks();
+      if(S.absences.some(a=>a.status==='pendiente'&&emp(a.empId)?.localId===local().id&&a.dates.some(d=>ws.includes(monday(d))))){S.ui.tab='ausencias';break}
+      for(const w of ws){S.week=w;generate()}S.week=keep;break}
+    case'wview':S.week=v;S.ui.tab='horario';S.ui.view='horas';S.ui.period='semana';scrollTo(0,0);break;
+    case'wgen':S.week=v;generate();break;
+    case'wpub':{S.week=v;const p=plan();p.published=p.shifts.filter(s=>s.empId).map(s=>({...s}));p.dirty=false;break}
+    case'goday':S.week=monday(v);S.ui.day=v;S.ui.period='dia';S.ui.tab='horario';break;
+    case'gap':S.ui.tab='horario';S.ui.period='dia';S.ui.day=plan().shifts.find(s=>!s.empId)?.date;break;
+    case'newday':{const[a,z]=turnTimes(local(),v)[0]||span(local(),v);editor({id:uid(),date:v,empId:null,deptId:S.depts[0]?.id,start:a,end:z},true);return}
+    case'need':{stale();const l=local(),n=S.needs[l.id]??={},a=n[id]??=[0,0,0];a[+b.dataset.t]=Math.max(0,Math.min(20,(a[+b.dataset.t]||0)+d));break}
+    case'approve':case'reject':{const a=S.absences.find(x=>x.id===id);a.status=act==='approve'?'aprobada':'rechazada';
+      const n=a.status==='aprobada'?freeShifts(a):0;if(n)flash=`${plural(n,'turno ha quedado','turnos han quedado')} sin cubrir`;break}
+    case'week':S.week=addDays(S.week,+v);break;
+    case'generate':if(plan()?.manual&&armed!=='regen'){armed='regen';break}armed='';generate();break;
+    case'copyweek':copyWeek();break;
+    case'fillgaps':{const[done,left]=fillGaps(plan());flash=(done?plural(done,'turno cubierto','turnos cubiertos'):'No hay nadie disponible')+(left?`. ${plural(left,'sigue','siguen')} sin cubrir`:'');break}
+    case'export':exportCsv();return;
+    case'exportclock':exportClock();return;
+    case'punch':punch();break;
+    case'fix':fixDialog(emp(v),S.punches.find(p=>p.id===id));return;
+    case'today':S.week=monday(todayStr());S.ui.day=todayStr();break;
+    case'claim':S.claims.push({id:uid(),empId:S.ui.me,shiftId:id,status:'pendiente'});break;
+    case'claimno':S.claims.find(c=>c.id===id).status='rechazada';break;
+    case'claimok':{const c=S.claims.find(x=>x.id===id),[p,x]=findShift(c.shiftId),why=blocker(emp(c.empId),x,p.shifts);
+      if(why){flash=`No se puede asignar: ${why}`;break}
+      x.empId=c.empId;p.published=[...(p.published||[]).filter(o=>o.id!==x.id),{...x}];c.status='aprobada';flash='Turno asignado';
+      S.claims.forEach(o=>{if(o!==c&&o.shiftId===c.shiftId&&o.status==='pendiente')o.status='rechazada'});break}
+    case'cancel':S.absences=S.absences.filter(a=>!(a.id===id&&a.empId===S.ui.me&&a.status==='pendiente'));break;
+    case'dropstore':{if(me.role!=='admin')return;if(armed!=='drop'){armed='drop';break}armed='';
+      const sid=ses.sid;S=null;ses.sid=null;cv='tiendas';C.stores=C.stores.filter(x=>x.id!==sid);C.users=C.users.filter(u=>u.storeId!==sid);saveC();store.del(DATA(sid));store.set(SES,ses);break}
+    case'publish':{const p=plan();p.published=p.shifts.filter(s=>s.empId).map(s=>({...s}));p.dirty=false;break}
+    case'edit':editor(plan().shifts.find(s=>s.id===id),false);return;
+    case'new':{const e=emp(id),[a,z]=turnTimes(local(),v)[0]||span(local(),v);editor({id:uid(),date:v,empId:id,deptId:e.depts[0]||S.depts[0]?.id,start:a,end:z},true);return}
+    case'type':draft.type=v;break;
+    case'allday':draft.allDay=v==='1';break;
+    case'send':{
+      if(!draft.dates.length){msg='Seleccione al menos una fecha';break}
+      if(!draft.allDay&&mins(draft.to)<=mins(draft.from)){msg='La hora final debe ser posterior a la inicial';break}
+      if(S.absences.some(a=>a.empId===S.ui.me&&a.status!=='rechazada'&&a.dates.some(d=>draft.dates.includes(d))&&(a.allDay||draft.allDay||(mins(a.from)<mins(draft.to)&&mins(a.to)>mins(draft.from))))){msg='Ya tiene una solicitud para alguna de esas fechas';break}
+      const extra=draft.type==='medico'||draft.type==='just',id2=uid();
+      S.absences.unshift({id:id2,empId:S.ui.me,type:draft.type,dates:[...draft.dates].sort(),allDay:draft.allDay,from:draft.from,to:draft.to,note:extra?draft.note.trim():'',file:extra?draft.file:'',img:extra?draft.img:'',status:'pendiente'});
+      draft=newDraft();break}
+  }
+  render();
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target,f=t.dataset.f;
+  if(ses&&!S&&(f==='coname'||f==='cocif')){C[f==='coname'?'name':'cif']=t.value;saveC();return}
+  if(!ses||!S)return;
+  if(f==='cname'){S.company.name=t.value;local().name=t.value;save()}
+  if(f==='lname'){S.locals.find(l=>l.id===t.dataset.id).name=t.value;save()}
+  if(f==='ename'){emp(t.dataset.id).name=t.value;save()}
+  if(f==='dnote')draft.note=t.value;
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target,{f,id,v,i}=t.dataset;if(!ses||!S||!f||['cname','lname','ename','dnote'].includes(f))return;
+  const L=S.locals.find(l=>l.id===id);msg='';serr='';flash='';
+  if(['open','sfrom','sto','sday','from','to','dept','boost','budget'].includes(f))stale();
+  if(f==='open')L.days[i].open=t.checked;
+  if(f==='sfrom')L.shifts[i].from=t.value;
+  if(f==='sto')L.shifts[i].to=t.value;
+  if(f==='sday')L.shifts[i].days[+v]=t.checked;
+  if(f==='from'||f==='to')L.days[i][f]=t.value;
+  if(f==='dept'){
+    if(t.checked)S.depts.push({id:uid(),name:v,color:COLORS.find(c=>!S.depts.some(p=>p.color===c))||COLORS[S.depts.length%COLORS.length]});
+    else{const d=S.depts.find(x=>x.name===v),n=inDept(d.id).length;
+      /* Quitar un puesto con personas asignadas pide confirmación */
+      if(n&&armed!=='dept:'+d.id){armed='dept:'+d.id;flash=`${esc(d.name)} tiene ${plural(n,'empleado','empleados')}. Desmarque otra vez para eliminar el puesto`;render();scrollTo(0,0);return}
+      armed='';removeDept(d)}
+  }
+  if(f==='elocal')emp(id).localId=t.value;
+  if(f==='ehours')emp(id).hours=+t.value;
+  if(f==='edept'){const e=emp(id);e.depts=t.checked?[...e.depts,v]:e.depts.filter(x=>x!==v)}
+  if(f==='boost'){const l=local();l.boost=t.checked?[...l.boost,v]:l.boost.filter(x=>x!==v)}
+  if(f==='budget')local().budget=Math.max(0,+t.value||0);
+  if(f==='filter')S.ui.filter=t.value;
+  if(f==='dtype')setDayType(v,t.value);
+  if(f==='day')draft.dates=t.checked?[...draft.dates,v]:draft.dates.filter(x=>x!==v);
+  if(f==='dfrom')draft.from=t.value;
+  if(f==='dto')draft.to=t.value;
+  if(f==='dfile'){const file=t.files[0];draft.file=file?file.name:'';draft.img='';
+    if(file&&file.type.startsWith('image/')){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);draft.img=c.toDataURL('image/jpeg',.7)};im.src=r.result};r.readAsDataURL(file)}}
+  if(f!=='day')render();
+});
+
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Enter'||ev.target.tagName!=='INPUT')return;
+  const id=ev.target.id,act=!ses?'submit':id==='qn'||id==='qm'?'quickadd':id==='newdept'?'adddept':id==='pcode'?'punch':'';
+  if(act){ev.preventDefault();document.querySelector(`[data-act="${act}"]`)?.click()}
+});
+function start(data){
+  if(data?.auth)auth=data.auth;
+  const last=store.get(SES),tab=data?.tab;
+  if(last&&enter(last)){if(tab&&S){S.ui.tab=tab;if(data.draft)draft=data.draft;render()}}
+  else render();
+}
+matchMedia('(min-width:900px)').addEventListener('change',()=>ses&&render());
+window.claude?.use?.('downloads').then(d=>{downloads=d;if(ses)render()}).catch(()=>{});
+window.claude?.hot?.snapshot(()=>({tab:S?.ui.tab,draft,auth}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
