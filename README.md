@@ -37,38 +37,6 @@ Montar el cuadrante cada semana lleva horas: hay que tener en cuenta la apertura
 
 Hay tres tipos de cuenta: **Empresa** (gestiona las tiendas), **Encargado** (gestiona una tienda) y **Empleado** (consulta turnos, ficha y envía solicitudes).
 
-## Cómo probarlo
-
-Es una web de un solo archivo, sin instalación.
-
-1. Descarga o clona este repositorio.
-2. Abre `index.html` en el navegador (mejor Chrome o Edge).
-3. En la pantalla de inicio, elige uno de los accesos de demostración: **Empresa**, **Encargado** o **Empleado**.
-
-Si el navegador no guarda los datos al abrir el archivo directamente, sírvelo en local:
-
-```bash
-python3 -m http.server 8000
-# y abre http://localhost:8000
-```
-
-Los datos de la demo se guardan solo en tu navegador.
-
-## Estado del proyecto
-
-Es un prototipo para demostrar el concepto:
-
-- La generación de horarios usa **reglas** (apertura, disponibilidad, ausencias, horas por contrato). Todavía no incorpora inteligencia artificial.
-- No hay servidor ni base de datos: todo funciona en el navegador con datos de ejemplo.
-
-## Hoja de ruta
-
-- Inteligencia artificial que aprenda de las preferencias y de los cambios que hace el encargado.
-- Servidor y base de datos reales, con cuentas y permisos.
-- Integración con Odoo (CRM, Ventas, Facturación) para gestionar clientes y suscripciones.
-- Registro de jornada con informe descargable.
-- Aviso a los empleados cuando se publica un horario.
-
 ## Modelo de negocio
 
 Suscripción mensual por tienda, más IVA:
